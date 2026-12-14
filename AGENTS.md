@@ -1,71 +1,35 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Guidance for coding agents working in this repository.
 
-## Overview
+## Layout: two live sites, one repo
 
-This is a modern, responsive portfolio website built with React and Tailwind CSS. It showcases the developer's journey as a Full Stack Developer and Computer Science student, featuring smooth animations, excellent performance, and strong accessibility compliance.
+| Folder | Stack | Vercel project | Live at |
+|---|---|---|---|
+| `vibe-crafted/` | Vite 8 + React 18, plain CSS, Vitest | `shreyash` (Root Directory `vibe-crafted`) | https://www.shreyash.codes/ (the apex 308-redirects to `www`) |
+| repo root | Create React App via CRACO, Tailwind, Framer Motion, EmailJS, Jest | `shreyash-meshram-portfolio` | https://shreyash-meshram.vercel.app/ |
 
-## Key Technologies
+Both are kept live on purpose. Every push to `main` deploys both. Before you change one, check which folder you're in. Absolute URLs in `vibe-crafted/` use `https://www.shreyash.codes`.
 
-- React 18 with hooks and suspense
-- Tailwind CSS for styling
-- Framer Motion for animations
-- React Helmet for document head management
-- EmailJS for contact form functionality
-- Vercel Analytics and Speed Insights for monitoring
-- CRACO for webpack configuration overrides
+`resources/` holds the CV source files (.docx and .pdf). Each app serves its own copy at `/resources/Shreyash-Meshram-CV.pdf`.
 
-## Project Structure
+## Commands
 
-```
-src/
-├── components/          # React components
-├── hooks/              # Custom React hooks
-├── utils/              # Utility functions
-├── App.jsx             # Main app component with error boundary
-├── index.js            # Entry point
-└── ...
-```
+Use Node 24 for both apps. npm 11 writes the lockfiles, and npm 10 rejects them in `npm ci`.
 
-## Common Development Commands
+- `vibe-crafted/`: `npm run dev` (port 5173), `npm test` (Vitest), `npm run build` (writes `dist/`), `npm run preview`
+- Root: `npm start`, `npm test` (Jest), `npm run lint`, `npm run build` (writes `build/`)
 
-- `npm start` - Start development server
-- `npm test` - Run tests
-- `npm run build` - Create production build
-- `npm run lint` - Run ESLint checks
-- `npm run lint:fix` - Fix ESLint errors automatically
-- `npm run format` - Format code with Prettier
+CI (`.github/workflows/ci.yml`) runs `npm ci`, the tests and the build for both apps, plus lint for the root app. For `vibe-crafted`, it also checks that the bundle has no dev-only edit-mode code.
 
-## Architecture Highlights
+## Rules for `vibe-crafted/`
 
-1. **Component-Based Structure**: Organized into reusable components in the `src/components/` directory
-2. **Lazy Loading**: Home component is lazy-loaded for performance
-3. **Custom Hooks**: Custom hooks for animations, keyboard navigation, responsive behavior, and theme management
-4. **Error Boundaries**: Comprehensive error handling with logging
-5. **Accessibility**: WCAG 2.1 compliant with keyboard navigation and semantic HTML
-6. **Performance Optimized**: Uses code splitting, lazy loading, and skeleton loading states
-7. **SEO Ready**: Implements meta tags, Open Graph, structured data, and canonical URLs
+- Read `vibe-crafted/PRODUCT.md` before changing content or design. The "Instrument" identity is binding, and every number needs a source.
+- Content comes from `vibe-crafted/src/data/portfolio.jsx`. The case studies in `vibe-crafted/public/case-studies/` are self-contained static HTML. Keep their tokens in `case-study.css` in step with `src/styles/globals.css`.
+- The CSP in `vibe-crafted/vercel.json` pins a SHA-256 of the inline theme script in `index.html`. If you change that script, update the hash. `tests/security-headers.test.js` checks it.
+- Gate dev-only code with `import.meta.env.DEV` read directly. If you wrap it in a helper function, the minifier keeps the code in the production bundle.
 
-## Configuration Files
+## Root app
 
-- `craco.config.js` - CRACO configuration for webpack overrides
-- `tailwind.config.js` - Tailwind CSS configuration with custom color themes
-- `.eslintrc.json` - ESLint configuration
-- `.prettierrc` - Prettier configuration
-- `jest.config.js` - Jest testing configuration
-
-## Testing
-
-Tests are written with Jest and React Testing Library. Run with `npm test` or `npm run test:coverage` for coverage reports.
-
-## Custom Hooks
-
-- `useAnimations.js` - Animation variants and scroll detection for Framer Motion
-- `useKeyboardNavigation.js` - Keyboard shortcuts for navigation
-- `useResponsive.js` - Responsive utilities with debounced resize handling
-- `useTheme.js` - Theme management with localStorage persistence
-
-## Deployment
-
-The site is deployed on Vercel with automated analytics and speed insights integration.
+- Its CSP is in the root `vercel.json`. It allows Google Fonts, cdnjs (Font Awesome) and `api.emailjs.com`.
+- The build sets `INLINE_RUNTIME_CHUNK=false`, so CRA emits no inline script for the CSP to block.

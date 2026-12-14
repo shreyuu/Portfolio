@@ -43,12 +43,14 @@ function applyFontPairing(pairing) {
   root.style.setProperty("--mono", pair.mono);
 }
 
+// "comfortable" leaves --section-pad to globals.css: an inline value on <html>
+// would beat its (max-width: 720px) rule and give phones desktop spacing.
 function applyDensity(density) {
   const root = document.documentElement;
   if (density === "tight") {
     root.style.setProperty("--section-pad", "72px");
   } else {
-    root.style.setProperty("--section-pad", "120px");
+    root.style.removeProperty("--section-pad");
   }
 }
 

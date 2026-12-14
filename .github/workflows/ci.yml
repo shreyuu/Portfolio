@@ -12,24 +12,36 @@ permissions:
 
 jobs:
     build:
+        name: build (${{ matrix.site }})
         runs-on: ubuntu-latest
 
+        # Two live sites in one repo; each job runs in its app's folder.
         strategy:
+            fail-fast: false
             matrix:
-                # Node 24 matches local dev and the Vercel project. It bundles npm 11,
-                # which writes package-lock.json; npm 10 (Node 18-22) disagrees about
-                # optional peer deps (yaml under tailwindcss) and fails `npm ci`.
-                node-version: [24.x]
+                include:
+                    - site: www.shreyash.codes
+                      dir: vibe-crafted
+                    - site: shreyash-meshram.vercel.app
+                      dir: .
+
+        defaults:
+            run:
+                working-directory: ${{ matrix.dir }}
 
         steps:
             # Actions pinned to commit SHAs (tags are mutable).
-            - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Use Node.js ${{ matrix.node-version }}
-              uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3.9.1
+            # Node 24 matches local dev and both Vercel projects. It bundles npm 11,
+            # which writes the lockfiles; npm 10 (Node 18-22) disagrees about
+            # optional peer deps and fails `npm ci`.
+            - name: Use Node.js 24.x
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: ${{ matrix.node-version }}
+                  node-version: 24.x
                   cache: 'npm'
+                  cache-dependency-path: ${{ matrix.dir }}/package-lock.json
 
             # npm ci only: installs exactly what the lockfile pins, and fails if
             # package.json and the lockfile disagree instead of resolving fresh.
@@ -49,7 +61,9 @@ jobs:
                     sed -n '1,200p' "$f" || true
                   done
 
+            # Only the root CRA app has a linter.
             - name: Run linting
+              if: matrix.dir == '.'
               run: npm run lint
 
             - name: Run tests
@@ -57,3 +71,8 @@ jobs:
 
             - name: Build
               run: npm run build
+
+            # SEC-02: the Tweaks edit-mode protocol is dev-only and must not ship.
+            - name: Check the bundle has no dev-only edit-mode code
+              if: matrix.dir == 'vibe-crafted'
+              run: '! grep -l __edit_mode dist/assets/*.js'
