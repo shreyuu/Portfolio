@@ -134,9 +134,10 @@ const __TWEAKS_STYLE = `
   .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
 `;
 
-// The host protocol trusts any parent window, so it only runs in dev builds.
-// In production the panel renders nothing and nothing is posted to '*'.
-const editHostEnabled = () => import.meta.env.DEV;
+// The host protocol trusts any parent window, so it only runs in dev builds:
+// in production the panel renders nothing and nothing is posted to '*'.
+// Read import.meta.env.DEV directly at each use. Wrapped in a helper function,
+// the minifier keeps all of this code in the production bundle.
 
 // ── useTweaks ───────────────────────────────────────────────────────────────
 // Single source of truth for tweak values. setTweak persists via the host
@@ -145,7 +146,7 @@ function useTweaks(defaults) {
   const [values, setValues] = React.useState(defaults);
   const setTweak = React.useCallback((key, val) => {
     setValues((prev) => ({ ...prev, [key]: val }));
-    if (editHostEnabled()) {
+    if (import.meta.env.DEV) {
       window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: val } }, '*');
     }
   }, []);
@@ -153,7 +154,7 @@ function useTweaks(defaults) {
 }
 
 function TweaksPanel(props) {
-  return editHostEnabled() ? <TweaksPanelHost {...props} /> : null;
+  return import.meta.env.DEV ? <TweaksPanelHost {...props} /> : null;
 }
 
 // ── TweaksPanel ─────────────────────────────────────────────────────────────

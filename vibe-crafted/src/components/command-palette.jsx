@@ -214,6 +214,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
       >
         <input
           ref={inputRef}
+          name="cmdk-search"
           className="cmdk-input"
           type="text"
           placeholder="Search sections, projects, actions…"

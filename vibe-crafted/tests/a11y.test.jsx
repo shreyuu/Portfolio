@@ -106,6 +106,25 @@ describe("A4 — mobile menu", () => {
     expect(document.getElementById("main").hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(burger);
   });
+
+  it("closes and unlocks the page when the screen widens past the menu breakpoint", async () => {
+    // Above 940px CSS hides the menu and its burger, so an open menu would
+    // leave the page inert and scroll-locked with no way to close it (tablet rotation).
+    const listeners = {};
+    window.matchMedia = (q) => ({
+      matches: false, media: q,
+      addEventListener: (_, fn) => { listeners[q] = fn; },
+      removeEventListener: () => {}, addListener() {}, removeListener() {},
+    });
+    const { container } = await renderApp();
+    fireEvent.click(container.querySelector(".nav-burger"));
+    expect(document.getElementById("main").hasAttribute("inert")).toBe(true);
+
+    act(() => listeners["(min-width: 941px)"]?.({ matches: true }));
+    expect(document.getElementById("main").hasAttribute("inert")).toBe(false);
+    expect(document.body.style.overflow).toBe("");
+    expect(container.querySelector(".nav-burger").getAttribute("aria-expanded")).toBe("false");
+  });
 });
 
 describe("A5 — project drawer", () => {

@@ -61,3 +61,6 @@ next-env.d.ts
 .turbo
 *.log
 report.html
+
+# Tool output (graphify knowledge-graph cache)
+graphify-out/

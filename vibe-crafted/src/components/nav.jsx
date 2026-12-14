@@ -353,10 +353,16 @@ export function Nav({ theme, setTheme, openCmdK }) {
     main?.setAttribute("inert", "");
     const onKey = (e) => e.key === "Escape" && closeMenu(true);
     window.addEventListener("keydown", onKey);
+    // Above 940px CSS hides the menu and the burger; close it there (e.g. a
+    // tablet rotating) so the page isn't left inert with no way out.
+    const wide = window.matchMedia("(min-width: 941px)");
+    const onWide = (e) => e.matches && closeMenu(false);
+    wide.addEventListener("change", onWide);
     return () => {
       unlock();
       main?.removeAttribute("inert");
       window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
     };
   }, [menuOpen, closeMenu]);
 

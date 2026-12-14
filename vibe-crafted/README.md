@@ -1,6 +1,6 @@
 # Shreyash Meshram — Portfolio
 
-**Live:** [www.shreyash.codes](https://www.shreyash.codes/) · **Stack:** React 18 + Vite 5 + plain CSS · **Deploy:** Vercel
+**Live:** [www.shreyash.codes](https://www.shreyash.codes/) · **Stack:** React 18 + Vite 8 + plain CSS · **Deploy:** Vercel
 
 The personal portfolio of Shreyash Meshram, a full-stack and applied-AI engineer (MSc Business Analytics, University of Nottingham). It is a single-page React app with 18 standalone case-study pages. Nearly all content comes from one data file.
 
@@ -28,7 +28,7 @@ The design concept is **Instrument**. Every project in the portfolio turns messy
 
 ## Quick start
 
-Requirements: **Node 18+** (developed on Node 24) and npm.
+Requirements: **Node 20.19+ or 22.12+** (Vite 8; developed and built on Node 24) and npm.
 
 ```bash
 cd vibe-crafted
@@ -38,17 +38,18 @@ npm run dev
 
 Then open <http://localhost:5173>. Vite hot-reloads on save.
 
-> **Repo layout note:** this app lives in the `vibe-crafted/` subdirectory of the `shreyuu/Portfolio` repo. The repository root holds an older Create React App + Tailwind version of the site, which has its own `package.json`, `README.md` and `CLAUDE.md`. Run every command in this README from `vibe-crafted/`.
+> **Repo layout note:** this app lives in the `vibe-crafted/` subdirectory of the `shreyuu/Portfolio` repo. The repository root holds an older Create React App + Tailwind version of the site, still deployed at `shreyash-meshram.vercel.app`, with its own `package.json`, `README.md` and CI job. Run every command in this README from `vibe-crafted/`.
 
 ## Scripts
 
 | Command           | What it does                                                        |
 | ----------------- | ------------------------------------------------------------------- |
 | `npm run dev`     | Starts the Vite dev server with HMR on port 5173                    |
+| `npm test`        | Runs the Vitest suite in `tests/` (also run in CI)                  |
 | `npm run build`   | Writes a production bundle to `dist/` (~69 kB gzipped JS, ~3 kB CSS) |
 | `npm run preview` | Serves the built `dist/` locally so you can check it before deploying |
 
-There is no linter, formatter or test runner in this subproject. The only runtime dependencies are `react`, `react-dom` and `@vercel/analytics`.
+There is no linter or formatter in this subproject. CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test` and `npm run build` on Node 24. The only runtime dependencies are `react`, `react-dom` and `@vercel/analytics`.
 
 ---
 
@@ -312,7 +313,7 @@ The site is deployed on **Vercel**.
 
 - **Root Directory:** `vibe-crafted` (set in the Vercel project settings, because the repo root contains the old CRA app)
 - **Framework preset:** Vite. Build command `npm run build`, output directory `dist`.
-- **`vercel.json`** rewrites every path to `/index.html`. Vercel serves files from the filesystem first, so `/case-studies/*.html`, the résumé PDF and other static assets still load directly.
+- **`vercel.json`** sets the security headers: an enforced CSP (the inline theme script is allowed by its SHA-256), `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`. There are no rewrites. `/case-studies/*.html`, the résumé PDF and other static assets are served straight from `dist/`.
 - **Analytics:** `@vercel/analytics` is injected once from `<Analytics />` in `app.jsx`.
 
 Because `vite.config.js` sets `base: "./"`, `dist/` is fully relative and also works on GitHub Pages, on Netlify, or opened straight from disk.

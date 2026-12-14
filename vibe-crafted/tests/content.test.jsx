@@ -149,3 +149,12 @@ describe("P4 — self-hosted fonts", () => {
     expect(csp).not.toContain("fonts.gstatic.com");
   });
 });
+
+describe("L1 — section spacing follows the stylesheet", () => {
+  it("leaves --section-pad to the CSS so the phone breakpoint can shrink it", async () => {
+    // A value set on <html>'s style attribute beats every stylesheet rule,
+    // including the (max-width: 720px) one, so phones got desktop spacing.
+    await renderApp();
+    expect(document.documentElement.style.getPropertyValue("--section-pad")).toBe("");
+  });
+});
