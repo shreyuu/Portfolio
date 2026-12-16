@@ -15,6 +15,9 @@ import { About } from "./sections/about.jsx";
 import { Projects, ProjectDetail } from "./sections/projects.jsx";
 import { ExperienceSection } from "./sections/experience.jsx";
 import { Contact } from "./sections/contact.jsx";
+import { PORTFOLIO } from "./data/portfolio.jsx";
+import { ALL_WORK, filterProjects, projectsUsing, useProjectRoute } from "./lib/work.js";
+import { announce } from "./lib/announce.js";
 import { inject } from "@vercel/analytics";
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
@@ -133,10 +136,30 @@ export function App() {
   // Command palette state
   const [cmdkOpen, setCmdkOpen] = React.useState(false);
 
-  // Project detail overlay (lifted up so palette can open it)
-  const [activeProject, setActiveProject] = React.useState(null);
-  // Stable, so the drawer's focus effect doesn't re-run on every App render
-  const closeProject = React.useCallback(() => setActiveProject(null), []);
+  // Project detail overlay, kept in the URL (#work/<slug>) so it can be linked
+  const { active: activeProject, open: openProject, swap: swapProject, close: closeRoute } = useProjectRoute();
+  // Stable, so the drawer's focus effect doesn't re-run on every App render.
+  // Takes no arguments: an onClick event must never reach closeRoute as `to`.
+  const closeProject = React.useCallback(() => closeRoute(), [closeRoute]);
+
+  // The work table's filter, lifted here so the toolkit and the drawer can set it
+  const [workFilter, setWorkFilter] = React.useState(ALL_WORK);
+  const visibleWork = React.useMemo(
+    () => filterProjects(PORTFOLIO.projects, workFilter),
+    [workFilter]
+  );
+
+  // A stack tag (toolkit or drawer) narrows the table to the projects using it
+  const showStack = React.useCallback((tag) => {
+    setWorkFilter({ type: "stack", value: tag });
+    if (activeProject) closeRoute("#projects");
+    const n = projectsUsing(PORTFOLIO.projects, tag).length;
+    announce(`Showing ${n} project${n === 1 ? "" : "s"} that use ${tag}`);
+    requestAnimationFrame(() => {
+      document.getElementById("projects")?.scrollIntoView({ block: "start" });
+      document.querySelector("[data-stack-chip]")?.focus({ preventScroll: true });
+    });
+  }, [activeProject, closeRoute]);
 
   return (
     <>
@@ -146,9 +169,14 @@ export function App() {
       <Nav theme={theme} setTheme={setTheme} openCmdK={() => setCmdkOpen(true)} />
 
       <main id="main">
-        <Hero />
-        <About />
-        <Projects onOpenProject={setActiveProject} />
+        <Hero onOpenProject={openProject} />
+        <About onShowStack={showStack} />
+        <Projects
+          rows={visibleWork}
+          filter={workFilter}
+          setFilter={setWorkFilter}
+          onOpenProject={openProject}
+        />
         <ExperienceSection />
         <Contact />
       </main>
@@ -156,6 +184,9 @@ export function App() {
       <ProjectDetail
         project={activeProject}
         onClose={closeProject}
+        sequence={visibleWork}
+        onStep={swapProject}
+        onShowStack={showStack}
       />
 
       <CommandPalette
@@ -163,7 +194,7 @@ export function App() {
         setOpen={setCmdkOpen}
         theme={theme}
         setTheme={setTheme}
-        openProject={setActiveProject}
+        openProject={openProject}
       />
 
       <TweaksPanel title="Tweaks">

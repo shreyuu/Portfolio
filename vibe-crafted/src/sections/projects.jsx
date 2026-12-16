@@ -7,8 +7,13 @@
 
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
-import { SectionHeader, ArrowUpRight } from "../components/primitives.jsx";
+import {
+  SectionHeader, ArrowUpRight, ArrowLeft, ArrowRight, Cross, StackButton,
+} from "../components/primitives.jsx";
 import { lockScroll } from "../lib/scroll-lock.js";
+import { copyText } from "../lib/clipboard.js";
+import { announce } from "../lib/announce.js";
+import { ALL_WORK, projectsUsing } from "../lib/work.js";
 
 const CHANNEL_TONE = {
   Vision:  "var(--ch-vision)",
@@ -21,6 +26,11 @@ const CHANNEL_TONE = {
 
 const tone = (d) => CHANNEL_TONE[d] || "var(--ink-mute)";
 
+const usingCount = (tag) => projectsUsing(PORTFOLIO.projects, tag).length;
+
+const COPY_RESET_MS = 1800;
+const LINK_LABEL = { idle: "Copy link", copied: "Link copied", failed: "Couldn't copy" };
+
 // The note column: prefer a stated highlight, else the first clause of the blurb
 function note(p) {
   if (p.highlights && p.highlights.length) return p.highlights[0];
@@ -32,7 +42,7 @@ function note(p) {
 
 /* ── Detail drawer ───────────────────────────────────────────────────────── */
 
-export function ProjectDetail({ project, onClose }) {
+export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects, onStep, onShowStack }) {
   const ref = React.useRef(null);
   const lastFocused = React.useRef(null);
   const open = !!project;
@@ -51,7 +61,42 @@ export function ProjectDetail({ project, onClose }) {
     setShown(null);
   };
 
-  const openN = project ? project.n : null;
+  // The row to land on if whatever opened the drawer has gone
+  const lastN = React.useRef(null);
+  React.useEffect(() => {
+    if (project) lastN.current = project.n;
+  }, [project]);
+
+  // Previous/next walk the rows on screen; a project opened from outside them
+  // (palette, rack), or a filter of one, walks the full list. Both ends wrap.
+  const list = view && sequence.length > 1 && sequence.includes(view) ? sequence : PORTFOLIO.projects;
+  const at = view ? list.indexOf(view) : -1;
+  const neighbour = (d) => list[(at + d + list.length) % list.length];
+
+  const step = (d) => {
+    const next = neighbour(d);
+    if (!next || !onStep) return;
+    onStep(next);
+    if (ref.current) ref.current.scrollTop = 0;
+    announce(`${next.title}, ${list.indexOf(next) + 1} of ${list.length}`);
+  };
+  // The key handler reads the latest step without re-running the focus effect
+  const stepRef = React.useRef(step);
+  stepRef.current = step;
+
+  // idle → copied | failed → idle, reset whenever the project changes
+  const [linkState, setLinkState] = React.useState("idle");
+  React.useEffect(() => {
+    setLinkState("idle");
+  }, [view]);
+
+  const copyLink = async () => {
+    const url = window.location.href;
+    const ok = await copyText(url);
+    setLinkState(ok ? "copied" : "failed");
+    announce(ok ? "Link copied" : `Couldn't copy. The link is ${url}`);
+    window.setTimeout(() => setLinkState("idle"), COPY_RESET_MS);
+  };
 
   React.useEffect(() => {
     if (!open) return;
@@ -68,6 +113,13 @@ export function ProjectDetail({ project, onClose }) {
 
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
+      // Arrows step only from inside the drawer, never from a field above it,
+      // and never with a modifier: ⌘← / Alt+← is the browser's Back
+      const modified = e.metaKey || e.altKey || e.ctrlKey || e.shiftKey;
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !modified && ref.current?.contains(e.target)) {
+        e.preventDefault();
+        stepRef.current(e.key === "ArrowRight" ? 1 : -1);
+      }
       if (e.key === "Tab") {
         const els = focusables();
         if (!els.length) return;
@@ -91,9 +143,9 @@ export function ProjectDetail({ project, onClose }) {
       // palette opened from nowhere), land on the project's own row.
       const back = lastFocused.current;
       if (back && back !== document.body && back.isConnected) back.focus();
-      else document.querySelector(`[data-project="${openN}"]`)?.focus();
+      else document.querySelector(`[data-project="${lastN.current}"]`)?.focus();
     };
-  }, [open, openN, onClose]);
+  }, [open, onClose]);
 
   return (
     <>
@@ -155,9 +207,13 @@ export function ProjectDetail({ project, onClose }) {
                 </>
               )}
 
-              <div className="lbl pdx__lbl">Stack</div>
+              <div className="lbl pdx__lbl">
+                Stack <span className="pdx__lbl-hint">· pick one to list every project using it</span>
+              </div>
               <div className="pdx__tags">
-                {view.stack.map((s) => <span className="tag" key={s}>{s}</span>)}
+                {view.stack.map((s) => (
+                  <StackButton key={s} tag={s} count={usingCount(s)} onPick={onShowStack} />
+                ))}
               </div>
 
               <div className="pdx__actions">
@@ -169,7 +225,25 @@ export function ProjectDetail({ project, onClose }) {
                     <span>Case study</span><ArrowUpRight size={12} />
                   </a>
                 )}
+                <button type="button" onClick={copyLink} className="stamp">
+                  <span>{LINK_LABEL[linkState]}</span>
+                </button>
               </div>
+
+              <nav className="pdx__pager" aria-label="More projects">
+                <div className="lbl pdx__pos">
+                  {at + 1} of {list.length}
+                  <span className="pdx__keys"> · ← → to step</span>
+                </div>
+                <button type="button" className="pdx__step pdx__step--prev" onClick={() => step(-1)}>
+                  <span className="lbl"><ArrowLeft size={11} /> Previous project</span>
+                  <span className="pdx__step-t">{neighbour(-1).title}</span>
+                </button>
+                <button type="button" className="pdx__step pdx__step--next" onClick={() => step(1)}>
+                  <span className="lbl">Next project <ArrowRight size={11} /></span>
+                  <span className="pdx__step-t">{neighbour(1).title}</span>
+                </button>
+              </nav>
             </div>
           </>
         )}
@@ -283,7 +357,63 @@ export function ProjectDetail({ project, onClose }) {
           margin-bottom: 36px;
         }
 
+        .pdx__lbl-hint { color: var(--ink-mute); letter-spacing: 0.08em; text-transform: none; }
+
         .pdx__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* Pager — the next run is one press away, and names itself */
+        .pdx__pager {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          margin-top: 48px;
+          border-top: 1px solid var(--rule);
+        }
+
+        .pdx__pos {
+          grid-column: 1 / -1;
+          padding: 11px 0;
+          border-bottom: 1px solid var(--rule-hair);
+        }
+
+        .pdx__step {
+          display: grid;
+          gap: 7px;
+          align-content: start;
+          padding: 16px 16px 4px 0;
+          text-align: left;
+        }
+
+        .pdx__step--next {
+          justify-items: end;
+          text-align: right;
+          padding: 16px 0 4px 16px;
+          border-left: 1px solid var(--rule-hair);
+        }
+
+        .pdx__step .lbl {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: color .2s ease;
+        }
+
+        .pdx__step-t {
+          font-family: var(--mono);
+          font-variation-settings: "wdth" 85, "wght" 600;
+          font-size: 14px;
+          line-height: 1.35;
+          letter-spacing: -0.02em;
+          color: var(--ink);
+          transition: color .2s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .pdx__step:hover .lbl,
+          .pdx__step:hover .pdx__step-t { color: var(--accent); }
+        }
+
+        /* No keyboard in hand, no key hint */
+        @media (hover: none) { .pdx__keys { display: none; } }
 
         @media (max-width: 560px) {
           .pdx__bar { padding: 16px 20px; }
@@ -296,11 +426,12 @@ export function ProjectDetail({ project, onClose }) {
 
 /* ── Table ───────────────────────────────────────────────────────────────── */
 
-export function Projects({ onOpenProject }) {
+// The filter lives in App, so the toolkit and the drawer's stack tags can set
+// it too: a channel, or a stack tag picked elsewhere on the page.
+export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = ALL_WORK, setFilter }) {
   const projects = PORTFOLIO.projects;
   const handleOpen = onOpenProject || (() => undefined);
-
-  const [filter, setFilter] = React.useState("All");
+  const isOn = (c) => filter.type === "channel" && filter.value === c;
 
   const channels = React.useMemo(() => {
     const seen = [];
@@ -308,7 +439,6 @@ export function Projects({ onOpenProject }) {
     return ["All", ...seen];
   }, [projects]);
 
-  const rows = filter === "All" ? projects : projects.filter((p) => p.domain === filter);
 
   return (
     <section id="projects" data-screen-label="Work" className="work">
@@ -326,9 +456,9 @@ export function Projects({ onOpenProject }) {
           {channels.map((c) => (
             <button
               key={c}
-              onClick={() => setFilter(c)}
-              aria-pressed={filter === c}
-              className={`chan-btn ${filter === c ? "on" : ""}`}
+              onClick={() => setFilter({ type: "channel", value: c })}
+              aria-pressed={isOn(c)}
+              className={`chan-btn ${isOn(c) ? "on" : ""}`}
               style={c === "All" ? undefined : { "--tone": tone(c) }}
             >
               {c !== "All" && <span className="chan-btn__dot" />}
@@ -338,6 +468,26 @@ export function Projects({ onOpenProject }) {
               </span>
             </button>
           ))}
+
+          {/* A stack picked in the toolkit or a drawer. Pressing it again
+              clears it, like any other pressed toggle. */}
+          {filter.type === "stack" && (
+            <button
+              type="button"
+              data-stack-chip
+              onClick={(e) => {
+                // The chip unmounts once cleared; keep focus in the group, on "All"
+                e.currentTarget.parentElement.querySelector("button").focus();
+                setFilter(ALL_WORK);
+              }}
+              aria-pressed="true"
+              className="chan-btn on chan-btn--stack"
+            >
+              Stack · {filter.value}
+              <span className="chan-btn__n">{rows.length}</span>
+              <Cross size={10} />
+            </button>
+          )}
         </div>
 
         {/* Column heads */}

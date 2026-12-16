@@ -112,3 +112,41 @@ export function Download({ size = 14 }) {
     </svg>
   );
 }
+
+// Cross — removes a filter; same stroke and square caps as the arrows
+export function Cross({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ flex: "none" }}>
+      <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+// Back along the trace — the drawer's previous project
+export function ArrowLeft({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ flex: "none" }}>
+      <path d="M19 12H6M6 12L12 6M6 12L12 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+// On along the trace — the drawer's next project
+export function ArrowRight({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ flex: "none" }}>
+      <path d="M5 12H18M18 12L12 6M18 12L12 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+// A stack tag that narrows the work table to the projects using it. The count
+// is visible, so the reader can tell it does something before pressing it.
+export function StackButton({ tag, count, onPick }) {
+  return (
+    <button type="button" className="tag tag--btn" onClick={() => onPick(tag)}>
+      {tag} <span className="tag__n">{count}</span>
+      <span className="sr-only">{count === 1 ? " project" : " projects"}</span>
+    </button>
+  );
+}

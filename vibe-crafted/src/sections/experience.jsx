@@ -28,8 +28,8 @@ export function ExperienceSection() {
               </div>
 
               <ul className="traj__list">
-                {p.experience.map((e, i) => (
-                  <li className="entry" key={i}>
+                {p.experience.map((e) => (
+                  <li className="entry" id={`exp-${e.id}`} key={e.id}>
                     <div className="entry__meta">
                       <span className="lbl">{e.period}</span>
                       <span className="lbl entry__dur">{e.duration}</span>
@@ -130,6 +130,21 @@ export function ExperienceSection() {
         .entry {
           padding: 24px 0;
           border-bottom: 1px solid var(--rule-hair);
+          scroll-margin-top: 96px; /* clears the fixed nav when a rack readout jumps here */
+        }
+
+        /* Arriving from a rack readout: the role lights once, then settles,
+           so the reader sees which entry the number came from. The spread
+           shadow carries the tint past the text edge without moving it. The
+           hold covers the smooth scroll and the column's first reveal. */
+        .entry:target { animation: entry-found 2600ms var(--ease) both; }
+
+        @keyframes entry-found {
+          0%, 50% {
+            background: color-mix(in oklab, var(--accent) 12%, transparent);
+            box-shadow: 0 0 0 14px color-mix(in oklab, var(--accent) 12%, transparent);
+          }
+          100% { background: transparent; box-shadow: 0 0 0 14px transparent; }
         }
 
         .entry__meta {

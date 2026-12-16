@@ -23,6 +23,7 @@ export const PORTFOLIO = {
   experience: [
     {
       role: "Python Developer Intern",
+      id: "arohi", // anchor: #exp-arohi
       company: "Arohi Softwares",
       period: "Aug 2024 – Feb 2025",
       duration: "7 mo",
@@ -36,6 +37,7 @@ export const PORTFOLIO = {
     },
     {
       role: "Software Developer Intern",
+      id: "nerdtech", // anchor: #exp-nerdtech
       company: "NerdTech",
       period: "Mar 2024 – Apr 2024",
       duration: "2 mo",
@@ -49,6 +51,7 @@ export const PORTFOLIO = {
     },
     {
       role: "ML with AI (Python) Trainee",
+      id: "knowledge-solutions", // anchor: #exp-knowledge-solutions
       company: "Knowledge Solutions India",
       period: "Dec 2021 – Feb 2022",
       duration: "3 mo",

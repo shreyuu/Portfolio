@@ -2,9 +2,10 @@
 
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
-import { SectionHeader, Reveal, ArrowUpRight } from "../components/primitives.jsx";
+import { SectionHeader, Reveal, ArrowUpRight, StackButton } from "../components/primitives.jsx";
+import { projectsUsing } from "../lib/work.js";
 
-export function About() {
+export function About({ onShowStack }) {
   const p = PORTFOLIO;
   const toolCount = p.skills.reduce((n, c) => n + c.items.length, 0);
 
@@ -73,6 +74,7 @@ export function About() {
               <span className="sect-meta__name">Toolkit</span>
               <span className="sect-meta__n">n={toolCount}</span>
             </div>
+            <p className="tk-hint">A tool with a count lists the projects that use it.</p>
           </Reveal>
 
           <div className="tk-grid">
@@ -84,9 +86,14 @@ export function About() {
                     <span className="lbl">{String(cat.items.length).padStart(2, "0")}</span>
                   </div>
                   <div className="tk-cat__items">
-                    {cat.items.map((it) => (
-                      <span className="tag" key={it}>{it}</span>
-                    ))}
+                    {/* Only tools some project uses can filter; the rest stay plain,
+                        so no tag leads to an empty table. */}
+                    {cat.items.map((it) => {
+                      const n = projectsUsing(p.projects, it).length;
+                      return n > 0 && onShowStack
+                        ? <StackButton key={it} tag={it} count={n} onPick={onShowStack} />
+                        : <span className="tag" key={it}>{it}</span>;
+                    })}
                   </div>
                 </div>
               </Reveal>
@@ -153,6 +160,12 @@ export function About() {
         /* ── Toolkit ──────────────────────────────────────────────────── */
 
         .about__tk { margin-top: 72px; }
+
+        .tk-hint {
+          margin: 10px 0 0;
+          font-size: var(--t-caption);
+          color: var(--ink-mute);
+        }
 
         .tk-grid {
           display: grid;
