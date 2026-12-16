@@ -398,6 +398,25 @@ body::before {
   background: var(--bg-raised);
 }
 
+/* A tag that filters the work: same chip, one step louder, with its count */
+.tag--btn {
+  color: var(--ink-soft);
+  border-color: var(--rule-soft);
+  transition: color .2s ease, border-color .2s ease;
+}
+
+.tag__n {
+  margin-left: 2px;
+  padding-left: 5px;
+  border-left: 1px solid currentColor;
+  color: var(--ink-mute);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tag--btn:hover { color: var(--ink); border-color: var(--ink); }
+  .tag--btn:hover .tag__n { color: var(--accent); }
+}
+
 /* ==========================================================================
    Underlined link
    ========================================================================== */

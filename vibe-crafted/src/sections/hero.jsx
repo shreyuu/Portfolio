@@ -2,21 +2,28 @@
 
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
-import { ArrowDown } from "../components/primitives.jsx";
+import { ArrowDown, ArrowUpRight } from "../components/primitives.jsx";
+import { projectFromHash } from "../lib/work.js";
 
 /**
  * Every figure here is real and carries its provenance. A number without a
  * source is decoration; a number with one is evidence, and the reader can
  * weigh it. That distinction is the whole point of the rack.
  */
+// `href` is where the number comes from: a project drawer (#work/…) or the
+// role in Trajectory (#exp-…). tests/work-interactions checks each resolves.
 const RACK = [
-  { value: "−40", unit: "%",  label: "API p50 latency",  source: "Arohi Softwares · query batching", tone: "var(--sig-2)" },
-  { value: "~97", unit: "%",  label: "Piece classifier", source: "FENgine · validation set",         tone: "var(--sig-3)" },
-  { value: "89",  unit: "%",  label: "Recall",           source: "Heart disease · 5-fold CV",        tone: "var(--sig-4)" },
-  { value: "£1.29", unit: "M", label: "Txn value analysed", source: "FoodCorp KPI · 4 stores",       tone: "var(--sig-0)" },
+  { value: "−40", unit: "%",  label: "API p50 latency",  source: "Arohi Softwares · query batching", tone: "var(--sig-2)", href: "#exp-arohi" },
+  { value: "~97", unit: "%",  label: "Piece classifier", source: "FENgine · validation set",         tone: "var(--sig-3)", href: "#work/fengine" },
+  { value: "89",  unit: "%",  label: "Recall",           source: "Heart disease · 5-fold CV",        tone: "var(--sig-4)", href: "#exp-knowledge-solutions" },
+  { value: "£1.29", unit: "M", label: "Txn value analysed", source: "FoodCorp KPI · 4 stores",       tone: "var(--sig-0)", href: "#work/foodcorp-kpi" },
 ];
 
-export function Hero() {
+// A plain click opens the drawer in place; a modified or middle click keeps
+// the browser's own behaviour, so the readout can open in a new tab.
+const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+export function Hero({ onOpenProject }) {
   const p = PORTFOLIO;
   const [time, setTime] = React.useState(() => new Date());
 
@@ -83,15 +90,35 @@ export function Hero() {
 
         {/* Measurement rack */}
         <div className="rack" role="list" aria-label="Selected measured results">
-          {RACK.map((r) => (
-            <div className="readout" role="listitem" key={r.label}>
-              <div className="readout__v" style={{ color: r.tone }}>
-                {r.value}<span className="readout__u">{r.unit}</span>
+          {RACK.map((r) => {
+            const project = projectFromHash(r.href);
+            const onClick = (e) => {
+              if (!project || !onOpenProject || !isPlainClick(e)) return;
+              e.preventDefault();
+              onOpenProject(project);
+            };
+            return (
+              <div className="rack__cell" role="listitem" key={r.label}>
+                <a
+                  className="readout"
+                  href={r.href}
+                  onClick={onClick}
+                  aria-haspopup={project ? "dialog" : undefined}
+                  style={{ "--tone": r.tone }}
+                >
+                  <span className="readout__v">
+                    {r.value}<span className="readout__u">{r.unit}</span>
+                  </span>
+                  <span className="readout__l">{r.label}</span>
+                  <span className="readout__s">
+                    {r.source}
+                    {/* In-page jumps don't wear the arrow that opens things */}
+                    {project ? <ArrowUpRight size={10} /> : <ArrowDown size={10} />}
+                  </span>
+                </a>
               </div>
-              <div className="readout__l">{r.label}</div>
-              <div className="readout__s">{r.source}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -193,17 +220,46 @@ export function Hero() {
           border-bottom: 1px solid var(--rule-soft);
         }
 
+        .rack__cell { border-right: 1px solid var(--rule-hair); }
+        .rack__cell:last-child { border-right: 0; }
+
+        /* Each readout opens its source. It lights the way a project row
+           does: a channel-coloured trace sweeps across the top edge. */
         .readout {
+          position: relative;
+          height: 100%;
           padding: 20px 20px 18px;
-          border-right: 1px solid var(--rule-hair);
           display: grid;
           gap: 5px;
           align-content: start;
+          text-decoration: none;
+          color: inherit;
+          transition: background .22s ease;
         }
 
-        .readout:last-child { border-right: 0; }
+        .readout::before {
+          content: "";
+          position: absolute;
+          left: 0; right: 0; top: -1px;
+          height: 2px;
+          background: var(--tone);
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform .32s var(--ease);
+        }
+
+        .readout:focus-visible { background: var(--bg-raised); outline-offset: -2px; }
+        .readout:focus-visible::before { transform: scaleX(1); }
+
+        @media (hover: hover) and (pointer: fine) {
+          .readout:hover { background: var(--bg-raised); }
+          .readout:hover::before { transform: scaleX(1); }
+          .readout:hover .readout__s { color: var(--ink); }
+          .readout:hover .readout__s svg { color: var(--tone); }
+        }
 
         .readout__v {
+          color: var(--tone);
           font-family: var(--mono);
           font-variation-settings: "wdth" 82, "wght" 700;
           font-size: clamp(30px, 3.4vw, 46px);
@@ -230,17 +286,23 @@ export function Hero() {
         }
 
         .readout__s {
+          display: inline-flex;
+          align-items: baseline;
+          gap: 6px;
           font-size: var(--t-caption);
           line-height: 1.45;
           color: var(--ink-mute);
+          transition: color .2s ease;
         }
+
+        .readout__s svg { align-self: center; transition: color .2s ease; }
 
         @media (max-width: 980px) {
           .hero__thesis { grid-template-columns: 1fr; gap: 26px; align-items: start; }
           .hero__cta { justify-content: flex-start; }
           .rack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .readout:nth-child(2) { border-right: 0; }
-          .readout:nth-child(-n+2) { border-bottom: 1px solid var(--rule-hair); }
+          .rack__cell:nth-child(2) { border-right: 0; }
+          .rack__cell:nth-child(-n+2) { border-bottom: 1px solid var(--rule-hair); }
         }
 
         @media (max-width: 560px) {
@@ -248,8 +310,8 @@ export function Hero() {
           .hero__strip { gap: 14px; }
           .hero__strip-t { margin-left: 0; }
           .rack { grid-template-columns: 1fr; }
-          .readout { border-right: 0; border-bottom: 1px solid var(--rule-hair); }
-          .readout:last-child { border-bottom: 0; }
+          .rack__cell { border-right: 0; border-bottom: 1px solid var(--rule-hair); }
+          .rack__cell:last-child { border-bottom: 0; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -260,6 +322,9 @@ export function Hero() {
             font-variation-settings: "wdth" 87, "wght" 700;
           }
           .hero__live { animation: none; }
+          /* The sweep becomes a fade */
+          .readout::before { transform: none; opacity: 0; transition: opacity .15s ease; }
+          .readout:hover::before, .readout:focus-visible::before { opacity: 1; }
         }
       `}</style>
     </section>

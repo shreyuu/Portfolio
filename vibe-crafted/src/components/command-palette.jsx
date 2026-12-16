@@ -36,6 +36,8 @@ function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
     icon: proj.n,
     label: proj.title,
     section: "Open Project",
+    // Searched, not shown: "pytorch" or "vision" finds the projects using it
+    keywords: [proj.domain, ...proj.stack].join(" "),
     run: () => {
       openProject(proj);
       setOpen(false);
@@ -127,7 +129,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
     const q = query.trim().toLowerCase();
     if (!q) return commands;
     return commands.filter((c) =>
-      `${c.label} ${c.section || ""} ${c.hint || ""}`.toLowerCase().includes(q)
+      `${c.label} ${c.section || ""} ${c.hint || ""} ${c.keywords || ""}`.toLowerCase().includes(q)
     );
   }, [commands, query]);
 
