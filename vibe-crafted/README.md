@@ -28,7 +28,7 @@ The design concept is **Instrument**. Every project in the portfolio turns messy
 
 ## Quick start
 
-Requirements: **Node 20.19+ or 22.12+** (Vite 8; developed and built on Node 24) and npm.
+Requirements: **Node 24** (it ships npm 11). Vite 8 itself runs on Node 20.19+ or 22.12+, but npm 10, which Node 22 ships, rejects this lockfile in `npm ci`.
 
 ```bash
 cd vibe-crafted
@@ -270,7 +270,7 @@ The type ramp runs from `--t-display` (`clamp(50px, 12.5vw, 168px)`) down to `--
 
 `src/components/tweaks-panel.jsx` is a floating panel for trying design variations live. It controls section density (Comfy/Tight), font pairing (Instrument / All-Mono / All-Sans), the light and dark accent colours, and the theme.
 
-**It's hidden on the live site.** It opens only when a parent frame sends a `__activate_edit_mode` `postMessage` (an editing host that embeds the page in an iframe). `setTweak` posts `__edit_mode_set_keys` back to that host, which rewrites the defaults between the `/*EDITMODE-BEGIN*/ … /*EDITMODE-END*/` markers in `src/app.jsx`. To change the shipped defaults by hand, edit that `TWEAK_DEFAULTS` block:
+**It's dev-only.** Production builds render nothing and strip its code from the bundle, and CI fails the build if the edit-mode code shows up there. Under `npm run dev`, it opens only when a parent frame sends a `__activate_edit_mode` `postMessage` (an editing host that embeds the page in an iframe). `setTweak` posts `__edit_mode_set_keys` back to that host, which rewrites the defaults between the `/*EDITMODE-BEGIN*/ … /*EDITMODE-END*/` markers in `src/app.jsx`. To change the shipped defaults by hand, edit that `TWEAK_DEFAULTS` block:
 
 ```js
 {
@@ -335,7 +335,7 @@ Because `vite.config.js` sets `base: "./"`, `dist/` is fully relative and also w
 | `Cannot find module 'tailwindcss'` during `dev` or `build` | PostCSS searches parent folders for a config and would find the root CRA app's Tailwind config. `vibe-crafted/postcss.config.js` is intentionally an empty `export default {}` to stop that search. Don't delete it. |
 | Case study renders unstyled | It's linking to something under `/src`. Case studies may only use `case-study.css` and CDN fonts. |
 | Command palette doesn't open | Something else on the page caught <kbd>⌘K</kbd>, or focus is inside an iframe. Click the page first. |
-| Tweaks panel never appears | Expected. It opens only when a host frame sends `__activate_edit_mode`. |
+| Tweaks panel never appears | Expected in production builds, which don't include it. Under `npm run dev`, it opens only when a host frame sends `__activate_edit_mode`. |
 | Stray `vite.config.js.timestamp-*.mjs` file | Vite leaves this behind if it's interrupted mid-build. It's git-ignored and safe to delete. |
 
 ---
