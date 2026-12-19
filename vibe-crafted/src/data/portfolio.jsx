@@ -2,7 +2,7 @@
 
 export const PORTFOLIO = {
   name: "Shreyash Meshram",
-  role: "Full-Stack & AI Engineer",
+  role: "Data scientist and Python engineer",
   location: "Nottingham, UK",
   email: "shreyashmeshram0031@gmail.com",
   github: "https://github.com/shreyuu",
@@ -10,17 +10,44 @@ export const PORTFOLIO = {
   resume: "./resources/Shreyash-Meshram-CV.pdf",
 
   tagline:
-    "I build scalable backends, thoughtful interfaces, and applied-ML systems that solve actual problems.",
+    "Models, services and the evidence behind them.",
 
   intro:
-    "Full-stack developer with an MSc in Business Analytics from the University of Nottingham. I obsess over systems that are fast, correct, and a pleasure to use — from FastAPI services to React frontends to ML pipelines that ship.",
+    "I've just finished an MSc in Business Analytics at the University of Nottingham. My dissertation tested whether a model's feature importance can warn of concept drift before its accuracy drops. Before that came a BE in Computer Engineering, two Python back-end internships, and a road-safety app I rebuilt in 2026 with about 1,554 automated tests.",
 
   about: [
-    "I work across product and infrastructure — backend services, ML pipelines, and the interfaces sitting on top. The projects I keep coming back to mix a real user need with enough technical depth to keep me curious: chess-board OCR, privacy-first expense tracking, BFSI sentiment pipelines, retail customer segmentation.",
-    "I've just finished an MSc in Business Analytics at Nottingham, where I deepened data-at-scale and predictive-analytics work. I care about craft — well-labelled endpoints, honest loading states, tests that actually run — and I'm open to full-time roles where that mindset is welcome.",
+    "I'm a data scientist and Python engineer, and I've just completed an MSc in Business Analytics (Merit) at the University of Nottingham, after a BE in Computer Engineering.",
+    "My dissertation asked a practical monitoring question: can a change in how a model uses its features warn of concept drift before accuracy falls? On a 200,000-instance benchmark stream, refitted SHAP importance alarmed seven windows early, tying DDM and ahead of ADWIN. Every signal was checked against bootstrap null bands and permutation negative controls.",
+    "On the engineering side, I've built Django back ends in two internships and rebuilt my published BE project as a full system: React Native app, Next.js moderation dashboard and FastAPI analytics, with about 1,554 tests.",
+    "I'm looking for a graduate role where models and code both have to hold up.",
   ],
 
+  // Newest first. Only claims with a source: no outcome figures without a log behind them.
   experience: [
+    {
+      role: "Kitchen Porter (part-time)",
+      id: "panda-mami", // anchor: #exp-panda-mami
+      company: "Panda Mami, Nottingham",
+      period: "Jun 2026 – now",
+      duration: "Current",
+      blurb:
+        "Keep kitchen equipment and work areas service-ready through busy buffet services, alongside the MSc.",
+      outcomes: [
+        "Follow food hygiene and COSHH procedures",
+        "Support the chefs with deliveries, stock rotation and prep",
+      ],
+      skills: ["Teamwork", "Working under pressure", "Reliability"],
+    },
+    {
+      role: "Micro-Placement Consultant",
+      id: "micro-placement", // anchor: #exp-micro-placement
+      company: "University of Nottingham · client Iamwomanpreneur Ltd",
+      period: "29 Jun – 12 Jul 2026",
+      duration: "2 wk",
+      blurb:
+        "Two-week team placement for a real client: market research, data analysis, strategy recommendations and a client presentation.",
+      skills: ["Market research", "Data analysis", "Client presentation"],
+    },
     {
       role: "Python Developer Intern",
       id: "arohi", // anchor: #exp-arohi
@@ -28,12 +55,13 @@ export const PORTFOLIO = {
       period: "Aug 2024 – Feb 2025",
       duration: "7 mo",
       blurb:
-        "Built responsive Django UIs, integrated REST APIs, and owned schema design across a cross-functional Agile team.",
+        "Proposed moving the team from Flask to Django, then helped plan and run the migration by feature priority. Remote.",
       outcomes: [
-        "Reduced API response times ~40% via query batching + indexed lookups",
-        "Shipped 6 feature releases on a weekly cadence with zero rollbacks",
+        "Migrated high-priority features to Django",
+        "Built Django interfaces from UI/UX designs and integrated REST APIs",
+        "Owned the PostgreSQL schema design",
       ],
-      skills: ["Python", "Django", "REST API", "Postgres", "Agile"],
+      skills: ["Python", "Django", "REST API", "Postgres", "Flask"],
     },
     {
       role: "Software Developer Intern",
@@ -42,12 +70,22 @@ export const PORTFOLIO = {
       period: "Mar 2024 – Apr 2024",
       duration: "2 mo",
       blurb:
-        "Shipped client software with a user-centric focus. Cut runtime errors through systematic debugging and test coverage.",
+        "Built the back end and database for a Django restaurant-management app for a small dine-in café: customers, table orders and reservations.",
       outcomes: [
-        "Cut runtime errors 30% by introducing end-to-end test harness",
-        "Closed 22 backlog bugs in 6 weeks",
+        "Introduced an end-to-end test harness",
+        "Fixed backlog bugs",
       ],
-      skills: ["Software Dev", "Debugging", "Testing"],
+      skills: ["Python", "Django", "SQL", "Testing"],
+    },
+    {
+      role: "Data Science Intern (virtual)",
+      id: "codsoft", // anchor: #exp-codsoft
+      company: "CodSoft",
+      period: "Jan 2024",
+      duration: "2 wk",
+      blurb:
+        "Six classification and regression tasks, from Titanic survival to credit-card fraud and customer churn.",
+      skills: ["Python", "pandas", "scikit-learn"],
     },
     {
       role: "ML with AI (Python) Trainee",
@@ -56,19 +94,26 @@ export const PORTFOLIO = {
       period: "Dec 2021 – Feb 2022",
       duration: "3 mo",
       blurb:
-        "Deployed an ML pipeline for a Heart Disease Predictor using scikit-learn and Pandas.",
-      outcomes: [
-        "Reduced partner inventory costs 15% via demand-forecasting model",
-        "Achieved 89% recall on heart-disease classifier across 5-fold CV",
-      ],
-      skills: ["Python", "scikit-learn", "Pandas", "ML Deployment"],
+        "Six-week machine-learning internship. Built a heart-disease predictor with scikit-learn and pandas as part of a team.",
+      skills: ["Python", "scikit-learn", "Pandas"],
+    },
+    {
+      role: "WordPress & Digital Marketing Intern",
+      id: "r3", // anchor: #exp-r3
+      company: "R3 Systems India",
+      period: "Aug – Sep 2021",
+      duration: "1 mo",
+      blurb:
+        "Built two WordPress sites: an e-commerce store and a coffee-shop site.",
+      skills: ["WordPress"],
     },
   ],
 
   education: [
     {
+      id: "nottingham", // anchor: #edu-nottingham
       school: "University of Nottingham",
-      degree: "MSc, Business Analytics",
+      degree: "MSc, Business Analytics · Merit",
       period: "Sep 2025 – Sep 2026",
       place: "Jubilee Campus, Nottingham, UK",
       notes: [
@@ -84,7 +129,7 @@ export const PORTFOLIO = {
     },
     {
       school: "Sandip Institute of Technology & Research Centre",
-      degree: "BE, Computer Engineering",
+      degree: "BE, Computer Engineering · First Class",
       period: "2022 – 2025",
       place: "Nashik, Maharashtra, India",
       notes: [
@@ -104,7 +149,7 @@ export const PORTFOLIO = {
     },
     {
       school: "Sandip Polytechnic",
-      degree: "Diploma, Computer Engineering",
+      degree: "Diploma, Computer Engineering · 85.37%, Distinction",
       period: "2019 – 2022",
       place: "Nashik, India",
       notes: [
@@ -119,27 +164,27 @@ export const PORTFOLIO = {
     },
   ],
 
-  // Simplified to 4 minimal categories
+  // Four categories, evidence only: each item is used in a project, a role or the MSc.
   skills: [
     {
       label: "Languages & Tools",
-      items: ["Python", "JavaScript", "TypeScript", "Java", "C", "C++", "Git", "Docker"],
+      items: ["Python", "TypeScript", "JavaScript", "SQL", "Git", "Docker"],
     },
     {
       label: "Backend & Frameworks",
-      items: ["FastAPI", "Django", "Flask", "React", "TailwindCSS", "REST APIs"],
+      items: ["FastAPI", "Django", "Flask", "React", "React Native", "Next.js", "TailwindCSS", "REST APIs"],
     },
     {
       label: "Data Science & ML",
-      items: ["TensorFlow", "Scikit-learn", "Pandas", "MediaPipe", "NumPy"],
+      items: ["scikit-learn", "pandas", "NumPy", "SHAP", "TensorFlow", "OpenCV", "MediaPipe"],
     },
     {
-      label: "Cloud & Databases",
-      items: ["AWS", "Google Cloud", "Microsoft Azure", "Firebase", "PostgreSQL", "MongoDB", "MySQL"],
+      label: "Data & Databases",
+      items: ["PostgreSQL", "Firebase", "MySQL", "MongoDB", "Databricks", "Tableau"],
     },
   ],
 
-  // Equalised cards: no `featured`, no `kind`, no `year`. Just title, blurb, stack, href, optional highlights.
+  // Equalised cards: no `featured`, no `kind`, no `year`. Just title, blurb, stack, href, optional highlights and status.
   projects: [
     {
       // Numbered 00: current work, ahead of the shipped 01—17 series (whose
@@ -149,11 +194,11 @@ export const PORTFOLIO = {
       domain: "ML",
       status: "MSc 2026",
       blurb:
-        "MSc dissertation, University of Nottingham. Detecting feature drift by watching how a model uses its variables, rather than waiting for accuracy to fall — three detectors built and scored against the standard drift-detection baselines.",
+        "MSc dissertation, University of Nottingham. Tests whether a change in how a model uses its features can warn of concept drift before its accuracy drops.",
       highlights: [
-        "Three detectors: SHAP/permutation importance shift, Random Forest vote-dominance, and an MCR/Rashomon-set monitor",
-        "Benchmarked against DDM, ADWIN, Page–Hinkley and a KS test on the driftDatasets concept-drift streams",
-        "Scored on detection delay, false-alarm rate, and lead time before performance degrades",
+        "Refitted SHAP importance alarmed 7 windows before accuracy degraded, on a 200,000-instance stream",
+        "Tied DDM and came ahead of ADWIN; frozen-model signals stayed silent, as predicted",
+        "Bootstrap null bands, a persistence rule and permutation negative controls on every signal",
       ],
       stack: ["Python", "scikit-learn", "SHAP", "River"],
       href: "https://github.com/shreyuu/UoN-Business-Analytics/tree/main/Dissertation",
@@ -163,12 +208,13 @@ export const PORTFOLIO = {
       n: "01",
       title: "ZenSpend",
       domain: "LLM",
+      status: "Prototype",
       blurb:
-        "Privacy-first, AI-powered expense tracker. FastAPI backend with LangChain and pgvector, running a local Llama via Ollama so financial data never leaves the machine.",
+        "Local-first expense logger. Natural-language entry and semantic search run on a local LLM (phi3:mini via Ollama), with LangChain tools and pgvector memory, so financial data stays on the machine.",
       highlights: [
-        "Local-first LLM — no third-party API",
-        "Vector search over transactions with pgvector",
-        "React + Tailwind client, categorisation workflow",
+        "Local LLM via Ollama: no third-party API",
+        "Semantic search over expenses with pgvector",
+        "SQL path for totals planned, not yet built",
       ],
       stack: ["FastAPI", "LangChain", "pgvector", "Ollama", "React", "Tailwind"],
       href: "https://github.com/shreyuu/ZenSpend",
@@ -178,14 +224,15 @@ export const PORTFOLIO = {
       n: "02",
       title: "FENgine",
       domain: "Vision",
+      status: "Prototype",
       blurb:
-        "Chess-board OCR pipeline that turns a photograph into a FEN string and replayable PGN. Perspective correction with OpenCV, piece classification via a small CNN.",
+        "Turns a chess-board photo into a FEN string. OpenCV finds the board and warps it into 64 cells, a Keras classifier labels each cell, and a React page lets you correct any square.",
       highlights: [
-        "Board detection + perspective transform",
-        "CNN piece classifier, ~97% val accuracy",
-        "FastAPI service with React playground",
+        "Board detection and perspective warp with OpenCV",
+        "Keras piece classifier: 12 pieces plus empty",
+        "Accuracy not yet measured: training code still to add",
       ],
-      stack: ["FastAPI", "OpenCV", "CNN", "PyTorch", "React"],
+      stack: ["FastAPI", "OpenCV", "Keras", "TensorFlow", "React"],
       href: "https://github.com/shreyuu/FENgine",
       caseStudy: "case-studies/fengine.html",
     },
@@ -193,14 +240,15 @@ export const PORTFOLIO = {
       n: "03",
       title: "FinCast AI",
       domain: "ML",
+      status: "Prototype",
       blurb:
-        "Market-analysis platform blending technical indicators, an SVM price predictor, and FinBERT-driven news sentiment — all wired into a TypeScript React dashboard.",
+        "Market-analysis prototype: an RBF SVR 7-day price forecast, FinBERT news sentiment and RSI-based Buy/Sell/Hold/Avoid signals, served by FastAPI to a React dashboard.",
       highlights: [
-        "FinBERT sentiment on live news feeds",
-        "SVM price-movement classifier",
-        "Pandas-powered indicator engine",
+        "FinBERT sentiment on news headlines",
+        "SVR 7-day price forecast",
+        "Separate Node.js/TypeScript account service on MySQL",
       ],
-      stack: ["FastAPI", "React", "TypeScript", "scikit-learn", "FinBERT"],
+      stack: ["FastAPI", "React", "TypeScript", "scikit-learn", "FinBERT", "MySQL"],
       href: "https://github.com/shreyuu/FinCastAI",
       caseStudy: "case-studies/fincast-ai.html",
     },
@@ -209,13 +257,13 @@ export const PORTFOLIO = {
       title: "BFSI Sentiment Analysis",
       domain: "ML",
       blurb:
-        "End-to-end NLP solution classifying banking & insurance news headlines as positive, negative, or neutral. Traditional ML, gradient-boosted ensembles, and BERT compared on the same pipeline.",
+        "Hackathon NLP project classifying banking and insurance headlines as positive, negative or neutral. Classical models and voting and stacking ensembles compared on one split.",
       highlights: [
-        "Ensemble models reaching ~95% accuracy",
-        "TF-IDF + n-grams with domain-specific stopwords",
-        "BERT fine-tune for the hardest cases",
+        "Best accuracy 0.77 (XGBoost); soft voting 0.767",
+        "Macro-F1 about 0.60–0.65 on a 728-row test split",
+        "TF-IDF and n-gram features with domain-specific stopwords",
       ],
-      stack: ["Python", "scikit-learn", "XGBoost", "LightGBM", "BERT", "Pandas"],
+      stack: ["Python", "scikit-learn", "XGBoost", "LightGBM", "Pandas"],
       href: "https://github.com/shreyuu/BFSI-NLP-Hackathon",
       caseStudy: "case-studies/bfsi-sentiment.html",
     },
@@ -241,9 +289,9 @@ export const PORTFOLIO = {
       blurb:
         "Customer-focused KPI study comparing four UK retail stores. SQL views, Databricks notebooks, and Tableau dashboards measuring acquisition, retention, revenue, and growth — recommending London Leadenhall Street for further investment.",
       highlights: [
-        "SQL KPI views on £1.29M of transactions",
+        "SQL KPI views on Databricks",
         "Tableau dashboards across four stores",
-        "~90% repeat-purchase rate identified at top store",
+        "Consistently highest repeat-purchase rate at London Leadenhall Street",
       ],
       stack: ["SQL", "Databricks", "Tableau", "Python", "Pandas"],
       href: "https://github.com/shreyuu/foodcorp-store-kpi-analysis",
@@ -281,18 +329,19 @@ export const PORTFOLIO = {
     },
     {
       n: "09",
-      title: "Statveil",
+      title: "Accident Black Spot Detection",
       domain: "App",
+      status: "2026 rebuild",
       blurb:
-        "Solo-Leveling-inspired productivity gamification app in Flutter. Track daily quests, level up character stats (STR, INT, AGI, VIT, WILL), maintain streaks, and survive a daily reset that punishes missed quests.",
+        "My published BE road-safety project, rebuilt as a full system: an Expo app with proximity warnings, incident reports and SOS, a Next.js moderation dashboard and a FastAPI analytics service on Firebase. Analytics only propose black spots; an administrator publishes every warning.",
       highlights: [
-        "Cross-platform — iOS, Android, web, desktop",
-        "EXP curve with quest difficulty tiers",
-        "Streak system + automatic daily reset",
+        "About 1,554 automated tests across five suites",
+        "DBSCAN clustering and an ECLAT miner cross-checked against FP-Growth",
+        "Runs against Firebase emulators; not yet deployed",
       ],
-      stack: ["Flutter", "Dart", "Material 3"],
-      href: "https://github.com/shreyuu/Statveil",
-      caseStudy: "case-studies/statveil.html",
+      stack: ["React Native", "Expo", "Next.js", "FastAPI", "Firebase", "TypeScript", "Python"],
+      href: "https://github.com/shreyuu/accident-black-spot-detection",
+      caseStudy: "case-studies/accident-black-spot.html",
     },
     {
       n: "10",
@@ -343,6 +392,7 @@ export const PORTFOLIO = {
       n: "14",
       title: "Hand Gesture Recognition",
       domain: "Vision",
+      status: "IJSDR 2022",
       blurb:
         "Real-time hand-sign detection with MediaPipe, audio feedback via gTTS.",
       stack: ["Python", "TensorFlow", "MediaPipe", "OpenCV", "gTTS"],

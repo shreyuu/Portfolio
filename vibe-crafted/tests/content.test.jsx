@@ -81,11 +81,13 @@ describe("U1–U3 — calls to action say what they do", () => {
 });
 
 describe("R4 / R6 — copy matches its sources and the nav", () => {
-  it("shows the FoodCorp figure in pounds and the classifier as approximate", async () => {
+  it("shows only sourced figures in the rack", async () => {
     const { container } = await renderApp();
     const rack = container.querySelector(".rack").textContent;
-    expect(rack).toContain("£1.29");
-    expect(rack).toContain("~97");
+    expect(rack).toContain("0.872");
+    expect(rack).toContain("~1,554");
+    // Dropped for want of a source: they must not come back
+    for (const gone of ["£1.29", "~97", "−40", "89"]) expect(rack).not.toContain(gone);
   });
 
   it("names sections with the same words as the nav", async () => {

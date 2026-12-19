@@ -12,6 +12,7 @@ vi.mock("@vercel/analytics", () => ({ inject: vi.fn() }));
 
 const byTitle = (t) => PORTFOLIO.projects.find((p) => p.title === t);
 const fengine = byTitle("FENgine");
+const dissertation = byTitle("Identifying feature drift using variable importance and MCR");
 
 beforeEach(() => {
   window.matchMedia = (q) => ({
@@ -147,20 +148,21 @@ describe("WORK-02 — each rack readout opens its source", () => {
     });
   });
 
-  it("opens the FENgine drawer from its readout", async () => {
+  it("opens the Black Spot drawer from its readout", async () => {
     const { container } = await renderApp();
     const readout = [...container.querySelectorAll(".rack a.readout")]
-      .find((a) => a.textContent.includes("FENgine"));
+      .find((a) => a.textContent.includes("Black Spot"));
     fireEvent.click(readout);
-    expect(screen.getByRole("dialog", { name: /FENgine details/i })).toBeTruthy();
-    expect(window.location.hash).toBe("#work/fengine");
+    expect(screen.getByRole("dialog", { name: /Accident Black Spot Detection details/i })).toBeTruthy();
+    expect(window.location.hash).toBe("#work/accident-black-spot");
   });
 });
 
 describe("WORK-03 — filter the work by stack", () => {
   it("matches tools case-insensitively, including the toolkit's longer names", () => {
     const titles = (tag) => projectsUsing(PORTFOLIO.projects, tag).map((p) => p.title);
-    expect(titles("pytorch")).toEqual(["FENgine"]);
+    expect(titles("shap")).toEqual([dissertation.title]);
+    expect(titles("pytorch")).toEqual([]); // FENgine is Keras, not PyTorch
     expect(titles("Django")).toContain("DjangoChatify"); // listed as "Django Channels"
     expect(titles("TailwindCSS")).toContain("ZenSpend"); // listed as "Tailwind"
     expect(titles("Java")).toEqual([]);
@@ -200,13 +202,13 @@ describe("WORK-03 — filter the work by stack", () => {
 });
 
 describe("WORK-04 — the palette finds projects by stack", () => {
-  it("lists FENgine for 'pytorch'", async () => {
+  it("lists the dissertation for 'shap'", async () => {
     await renderApp();
     fireEvent.click(screen.getByRole("button", { name: /^query/i }));
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "pytorch" } });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "shap" } });
     const list = screen.getByRole("listbox");
     expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      expect.stringContaining("FENgine"),
+      expect.stringContaining("feature drift"),
     ]);
   });
 });

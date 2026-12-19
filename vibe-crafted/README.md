@@ -2,7 +2,7 @@
 
 **Live:** [www.shreyash.codes](https://www.shreyash.codes/) · **Stack:** React 18 + Vite 8 + plain CSS · **Deploy:** Vercel
 
-The personal portfolio of Shreyash Meshram, a full-stack and applied-AI engineer (MSc Business Analytics, University of Nottingham). It is a single-page React app with 18 standalone case-study pages. Nearly all content comes from one data file.
+The personal portfolio of Shreyash Meshram, a data scientist and Python engineer (MSc Business Analytics, University of Nottingham). It is a single-page React app with 18 standalone case-study pages. Nearly all content comes from one data file.
 
 The design concept is **Instrument**. Every project in the portfolio turns messy input into a measurement (a photo becomes a FEN string, a headline becomes a sentiment, 3,000 customers become five segments), so the site is styled as a calibrated readout. The ground is graph paper, the palette runs cold to hot like a heat map, the display type is monospaced, and a chart recorder in the left gutter plots how fast you scroll.
 
@@ -62,7 +62,7 @@ The page has five sections. Each one has an `id` that the nav, the command palet
 | — | `top`        | **Hero / nameplate** | An availability strip with a live London clock, the name set in 168px Martian Mono, a one-line thesis, and a **measurement rack** of four real results. Each result names its source.            |
 | 01 | `about`     | **Profile**          | Two about paragraphs and the toolkit, grouped into four skill categories                                                                                                                         |
 | 02 | `projects`  | **Selected work**    | A **results table**, not a card grid. One row per project, colour-coded by channel (Vision / ML / Data / LLM / App / Systems), with a channel filter. Clicking a row opens a detail drawer.       |
-| 03 | `experience`| **Trajectory**       | Work and education laid out as two parallel logs, with measured outcomes on each role                                                                                                             |
+| 03 | `experience`| **Trajectory**       | Work and education laid out as two parallel logs, with sourced outcomes on each role                                                                                                             |
 | 04 | `contact`   | **Signal out**       | A copy-email button, social links, the CV, availability and the footer                                                                                                                             |
 
 ### Interactive features
@@ -342,7 +342,7 @@ Because `vite.config.js` sets `base: "./"`, `dist/` is fully relative and also w
 
 ## Contact
 
-**Shreyash Meshram** is a full-stack and AI engineer in Nottingham, UK, available for full-stack, AI-engineering and applied-ML roles.
+**Shreyash Meshram** is a data scientist and Python engineer in Nottingham, UK, looking for graduate and junior data-science, ML and Python engineering roles.
 
 - Email: [shreyashmeshram0031@gmail.com](mailto:shreyashmeshram0031@gmail.com)
 - GitHub: [github.com/shreyuu](https://github.com/shreyuu)

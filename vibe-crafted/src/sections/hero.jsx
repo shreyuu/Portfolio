@@ -13,10 +13,10 @@ import { projectFromHash } from "../lib/work.js";
 // `href` is where the number comes from: a project drawer (#work/…) or the
 // role in Trajectory (#exp-…). tests/work-interactions checks each resolves.
 const RACK = [
-  { value: "−40", unit: "%",  label: "API p50 latency",  source: "Arohi Softwares · query batching", tone: "var(--sig-2)", href: "#exp-arohi" },
-  { value: "~97", unit: "%",  label: "Piece classifier", source: "FENgine · validation set",         tone: "var(--sig-3)", href: "#work/fengine" },
-  { value: "89",  unit: "%",  label: "Recall",           source: "Heart disease · 5-fold CV",        tone: "var(--sig-4)", href: "#exp-knowledge-solutions" },
-  { value: "£1.29", unit: "M", label: "Txn value analysed", source: "FoodCorp KPI · 4 stores",       tone: "var(--sig-0)", href: "#work/foodcorp-kpi" },
+  { value: "7",      unit: "windows", label: "Drift warning lead", source: "Dissertation · refitted SHAP", tone: "var(--sig-2)", href: "#work/feature-drift-mcr" },
+  { value: "0.872",  unit: "",    label: "Churn ROC-AUC",      source: "MSc · out-of-time test split",    tone: "var(--sig-3)", href: "#edu-nottingham" },
+  { value: "~1,554", unit: "",    label: "Automated tests",    source: "Black Spot rebuild · 5 suites",   tone: "var(--sig-4)", href: "#work/accident-black-spot" },
+  { value: "5",      unit: "segments", label: "From 3,000 customers", source: "Retail segmentation · K-means", tone: "var(--sig-0)", href: "#work/retail-segmentation" },
 ];
 
 // A plain click opens the drawer in place; a modified or middle click keeps
@@ -74,8 +74,7 @@ export function Hero({ onOpenProject }) {
             never wait on it. */}
         <div className="hero__thesis">
           <p className="hero__lede">
-            I build systems that <em>measure things</em> — backends that answer fast,
-            models that answer honestly, and interfaces that show their working.
+            I build machine-learning systems, and I <em>measure whether they work</em>.
           </p>
           <div className="hero__cta">
             <a href="#projects" className="stamp stamp--solid">

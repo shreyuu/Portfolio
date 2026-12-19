@@ -70,7 +70,7 @@ export function ExperienceSection() {
 
               <ul className="traj__list">
                 {p.education.map((e, i) => (
-                  <li className="entry" key={i}>
+                  <li className="entry" id={e.id ? `edu-${e.id}` : undefined} key={i}>
                     <div className="entry__meta">
                       <span className="lbl">{e.period}</span>
                       <span className="lbl entry__dur">{e.place}</span>
