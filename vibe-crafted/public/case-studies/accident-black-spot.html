@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accident Black Spot Detection — Case Study · Shreyash Meshram</title>
+  <meta name="description" content="Accident Black Spot Detection case study: an Expo app, Next.js moderation dashboard and FastAPI analytics on Firebase, with about 1,554 automated tests." />
+
+  <!-- Canonical + social card -->
+  <link rel="canonical" href="https://www.shreyash.codes/case-studies/accident-black-spot.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.shreyash.codes/case-studies/accident-black-spot.html" />
+  <meta property="og:title" content="Accident Black Spot Detection — Case Study · Shreyash Meshram" />
+  <meta property="og:description" content="Accident Black Spot Detection case study: an Expo app, Next.js moderation dashboard and FastAPI analytics on Firebase, with about 1,554 automated tests." />
+  <meta property="og:site_name" content="Shreyash Meshram" />
+  <meta property="og:image" content="https://www.shreyash.codes/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Accident Black Spot Detection — Case Study · Shreyash Meshram" />
+  <meta name="twitter:description" content="Accident Black Spot Detection case study: an Expo app, Next.js moderation dashboard and FastAPI analytics on Firebase, with about 1,554 automated tests." />
+  <meta name="twitter:image" content="https://www.shreyash.codes/og-image.png" />
+  <meta name="theme-color" content="#e9eef4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0f16" media="(prefers-color-scheme: dark)" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0f16'/><path d='M6 42 L17 42 L23 18 L32 54 L41 10 L47 42 L58 42' fill='none' stroke='%23ff5c8a' stroke-width='5' stroke-linecap='square' stroke-linejoin='miter'/></svg>" />
+
+  <link rel="stylesheet" href="case-study.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("portfolio_theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { /* no-op */ }
+    })();
+  </script>
+</head>
+<body style="--cs-ch: var(--ch-app)">
+  <div class="cs-topbar">
+    <div class="cs-topbar-inner">
+      <a href="../index.html" class="cs-back"><span class="arr">←</span> Back to portfolio</a>
+      <div class="cs-meta">Case Study · 09 / 17</div>
+    </div>
+  </div>
+
+  <header class="cs-hero">
+    <div class="cs-wrap">
+      <div class="cs-eyebrow">
+        <span class="dot"></span>
+        <span>Mobile · Road safety · 2026</span>
+      </div>
+      <h1 class="cs-title">No algorithm<br>publishes a <em>warning.</em></h1>
+      <p class="cs-deck">
+        My BE major project was an Android app that warned drivers near
+        accident-prone locations, published in IJASRET in 2025. In 2026 I rebuilt
+        it as a full system: an Expo app, a Next.js moderation dashboard and a
+        FastAPI analytics service on Firebase, with one rule above the rest. The
+        analytics can only propose a black spot. A person publishes it.
+      </p>
+
+      <dl class="cs-meta-grid">
+        <div><dt>Role</dt><dd>Solo rebuild, written with AI coding assistants and checked with tests</dd></div>
+        <div><dt>Surfaces</dt><dd>Mobile app · admin dashboard · analytics service</dd></div>
+        <div><dt>Stack</dt><dd>Expo · Next.js · FastAPI · Firebase · TypeScript · Python</dd></div>
+        <div><dt>Status</dt><dd>Runs against Firebase emulators; not yet deployed</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="cs-wrap">
+    <div class="cs-cover">
+      <div class="cs-cover-tag">Fig. 09 · report → candidate → review → publish</div>
+      <div class="cs-cover-num">09</div>
+      <div class="cs-cover-quote">On a road-safety app, a wrong warning is worse than none.</div>
+    </div>
+  </div>
+
+  <main class="cs-wrap">
+    <section class="cs-section">
+      <div class="cs-section-num">§ 01 — The problem</div>
+      <h2 class="cs-h">The original app <em>trusted its own output.</em></h2>
+      <div class="cs-prose">
+        <p>
+          The BE version, built by a team of four, mined historical accident data
+          with ECLAT and showed the results to drivers as warnings. My part was the
+          Firebase back end and the ECLAT clustering logic. It worked as a project,
+          but it put mined patterns straight in front of people on the road, with
+          nothing in between to catch a stale or wrong one.
+        </p>
+        <p>
+          The rebuild starts from that gap: how do you use clustering to find
+          dangerous places without letting it speak for itself?
+        </p>
+      </div>
+    </section>
+
+    <p class="cs-pullquote">Design the trust boundary before the features.</p>
+
+    <section class="cs-section">
+      <div class="cs-section-num">§ 02 — Design rules</div>
+      <h2 class="cs-h">What the system is not allowed to do.</h2>
+      <ul class="cs-lessons">
+        <li><div>
+          <h3>Analytics propose, people publish.</h3>
+          <p>The analytics service writes candidate black spots to a collection no
+          client can read. Moderators review incident reports, and only an
+          administrator publishes a warning.</p>
+        </div></li>
+        <li><div>
+          <h3>Every privileged change leaves a record.</h3>
+          <p>Audit logs are written in the same transaction as the change they
+          describe, so there is no window where one exists without the other.</p>
+        </div></li>
+        <li><div>
+          <h3>Keep no location history.</h3>
+          <p>The app needs where you are now to warn you, not where you have been.
+          It stores no trail.</p>
+        </div></li>
+      </ul>
+    </section>
+
+    <section class="cs-section">
+      <div class="cs-section-num">§ 03 — Architecture</div>
+      <h2 class="cs-h">Three surfaces, one rule set.</h2>
+      <div class="cs-prose">
+        <p>
+          The mobile app and the dashboard both talk to Firebase, where Firestore
+          security rules and four Cloud Functions decide who may write what. The
+          analytics service sits beside them and can only add candidates.
+        </p>
+      </div>
+
+      <div class="cs-arch">
+        <div class="cs-arch-block"><div>
+          <div class="cs-arch-block-tag">01 — App</div>
+          <div class="cs-arch-block-name">Expo / React Native</div>
+        </div><div class="cs-arch-block-detail">Proximity warnings with hysteresis and cooldowns, an offline cache with queued reports, and an SOS screen.</div></div>
+        <div class="cs-arch-block"><div>
+          <div class="cs-arch-block-tag">02 — Rules</div>
+          <div class="cs-arch-block-name">Firebase</div>
+        </div><div class="cs-arch-block-detail">Firestore security rules and four Cloud Functions enforce who can report, review and publish.</div></div>
+        <div class="cs-arch-block"><div>
+          <div class="cs-arch-block-tag">03 — Analytics</div>
+          <div class="cs-arch-block-name">FastAPI service</div>
+        </div><div class="cs-arch-block-detail">DBSCAN clustering (haversine, 150 m, at least 3 reports) and a hand-written ECLAT miner write candidates only.</div></div>
+        <div class="cs-arch-block"><div>
+          <div class="cs-arch-block-tag">04 — Review</div>
+          <div class="cs-arch-block-name">Next.js dashboard</div>
+        </div><div class="cs-arch-block-detail">Moderators review reports; an administrator publishes or rejects each candidate.</div></div>
+      </div>
+    </section>
+
+    <section class="cs-section">
+      <div class="cs-section-num">§ 04 — The hard part</div>
+      <h2 class="cs-h">Proving the analytics <em>can't publish.</em></h2>
+      <div class="cs-prose">
+        <p>
+          A rule that only lives in the code that obeys it isn't a rule. The
+          Firestore rules have their own test suite, run against the emulator, that
+          tries the writes the system must refuse. The same rules also had to stay
+          loose enough to let the app save draft reports while offline.
+        </p>
+        <p>
+          The ECLAT miner is hand-written, so its output is cross-checked against
+          mlxtend's FP-Growth on the same data. Two different algorithms agreeing
+          is the evidence; the code passing its own tests is not enough.
+        </p>
+      </div>
+
+      <div class="cs-stats">
+        <div class="cs-stat"><div class="cs-stat-n">~1,554</div><div class="cs-stat-label">Automated tests across five suites</div></div>
+        <div class="cs-stat"><div class="cs-stat-n">158</div><div class="cs-stat-label">Tests on the Firestore security rules alone</div></div>
+        <div class="cs-stat"><div class="cs-stat-n">307</div><div class="cs-stat-label">Tests on the FastAPI analytics service</div></div>
+      </div>
+
+      <div class="cs-prose">
+        <p>
+          The rest are mobile (981), shared types (63) and the admin dashboard (45).
+          Lint and type checks are clean, with mypy in strict mode.
+        </p>
+      </div>
+    </section>
+
+    <section class="cs-section">
+      <div class="cs-section-num">§ 05 — What isn't verified yet</div>
+      <h2 class="cs-h">Written down, <em>not glossed over.</em></h2>
+      <div class="cs-prose">
+        <p>
+          The system has only run against Firebase emulators, never a live project
+          or an app store. There is no EAS build yet, the emulator CI job hasn't
+          been seen passing on GitHub, and no crash reporter is wired in.
+        </p>
+      </div>
+    </section>
+
+    <section class="cs-section">
+      <div class="cs-section-num">§ 06 — Next</div>
+      <h2 class="cs-h">Three things, in order.</h2>
+      <ul class="cs-lessons">
+        <li><div>
+          <h3>A live Firebase project.</h3>
+          <p>Move from emulators to a real project, with the same rules and tests.</p>
+        </div></li>
+        <li><div>
+          <h3>A store build.</h3>
+          <p>An EAS build, so the app runs on a phone outside development.</p>
+        </div></li>
+        <li><div>
+          <h3>A green CI run.</h3>
+          <p>The emulator job passing on GitHub, not only on my machine.</p>
+        </div></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="cs-footer">
+    <div class="cs-wrap">
+      <h2>That's Black Spot Detection. Want to talk shop?</h2>
+      <div class="cs-cta-row">
+        <a href="https://github.com/shreyuu/accident-black-spot-detection" target="_blank" rel="noreferrer" class="cs-cta cs-cta--solid">View repository ↗</a>
+        <a href="../index.html#contact" class="cs-cta cs-cta--ghost">Get in touch</a>
+        <a href="../index.html" class="cs-cta cs-cta--ghost">← Back to portfolio</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BFSI Sentiment Analysis — Case Study · Shreyash Meshram</title>
-  <meta name="description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical ML, gradient-boosted ensembles, and BERT." />
+  <meta name="description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical models and voting and stacking ensembles. Best test accuracy 0.769." />
 
   <!-- Canonical + social card -->
   <link rel="canonical" href="https://www.shreyash.codes/case-studies/bfsi-sentiment.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.shreyash.codes/case-studies/bfsi-sentiment.html" />
   <meta property="og:title" content="BFSI Sentiment Analysis — Case Study · Shreyash Meshram" />
-  <meta property="og:description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical ML, gradient-boosted ensembles, and BERT." />
+  <meta property="og:description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical models and voting and stacking ensembles. Best test accuracy 0.769." />
   <meta property="og:site_name" content="Shreyash Meshram" />
   <meta property="og:image" content="https://www.shreyash.codes/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="BFSI Sentiment Analysis — Case Study · Shreyash Meshram" />
-  <meta name="twitter:description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical ML, gradient-boosted ensembles, and BERT." />
+  <meta name="twitter:description" content="BFSI Sentiment Analysis case study — an end-to-end NLP pipeline classifying banking and insurance news headlines, comparing classical models and voting and stacking ensembles. Best test accuracy 0.769." />
   <meta name="twitter:image" content="https://www.shreyash.codes/og-image.png" />
   <meta name="theme-color" content="#e9eef4" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0f16" media="(prefers-color-scheme: dark)" />
@@ -56,14 +56,15 @@
       <p class="cs-deck">
         A single pipeline that classifies banking, financial-services, and
         insurance news headlines as positive, negative, or neutral — and pits
-        classical ML, gradient-boosted ensembles, and BERT against each other on
-        exactly the same data. This is what the comparison actually taught me.
+        classical models, gradient boosting and voting and stacking ensembles
+        against each other on exactly the same split. This is what the comparison
+        actually taught me.
       </p>
 
       <dl class="cs-meta-grid">
         <div><dt>Role</dt><dd>Solo build — NLP &amp; modelling</dd></div>
         <div><dt>Context</dt><dd>GenAI BFSI hackathon</dd></div>
-        <div><dt>Stack</dt><dd>scikit-learn · XGBoost · LightGBM · BERT</dd></div>
+        <div><dt>Stack</dt><dd>scikit-learn · XGBoost · LightGBM · pandas</dd></div>
         <div><dt>Status</dt><dd>Notebook-based project</dd></div>
       </dl>
     </div>
@@ -91,8 +92,8 @@
         <p>
           The task was to classify sector headlines into positive, negative, and
           neutral, and — just as importantly — to find out <em>which family of
-          model</em> earns its cost here. Is a fine-tuned transformer worth the
-          training time over a well-tuned gradient-boosted classifier?
+          model</em> earns its cost here. Does an ensemble of models beat the best
+          single one?
         </p>
       </div>
     </section>
@@ -129,7 +130,7 @@
         <p>
           The workflow runs in a single notebook: exploratory analysis and word
           clouds, then a text pipeline, then a ladder of models from logistic
-          regression up to a fine-tuned BERT, with voting and stacking on top.
+          regression up to gradient boosting, with voting and stacking on top.
         </p>
       </div>
 
@@ -144,8 +145,8 @@
         </div><div class="cs-arch-block-detail">TF-IDF with n-grams over domain-cleaned text; features engineered for BFSI.</div></div>
         <div class="cs-arch-block"><div>
           <div class="cs-arch-block-tag">03 — Model</div>
-          <div class="cs-arch-block-name">LR → XGB → BERT</div>
-        </div><div class="cs-arch-block-detail">Logistic, RF, SVM, XGBoost, LightGBM, MLPs and a BERT fine-tune.</div></div>
+          <div class="cs-arch-block-name">LR → RF → XGB</div>
+        </div><div class="cs-arch-block-detail">Logistic regression, random forest, SVM and XGBoost, scored on one 728-row test split.</div></div>
         <div class="cs-arch-block"><div>
           <div class="cs-arch-block-tag">04 — Combine</div>
           <div class="cs-arch-block-name">Ensemble</div>
@@ -163,43 +164,37 @@
 
     <section class="cs-section">
       <div class="cs-section-num">§ 04 — What the numbers said</div>
-      <h2 class="cs-h">BERT wins on accuracy, <em>ensembles win on value.</em></h2>
+      <h2 class="cs-h">Ensembles didn't <em>beat the best single model.</em></h2>
       <div class="cs-prose">
         <p>
-          The headline result: ensemble methods reached roughly 94–96% accuracy,
-          and a fine-tuned BERT nudged slightly higher — at the cost of by far the
-          longest training time. XGBoost and LightGBM landed in the low-90s while
-          training in a fraction of the time.
+          On the 728-headline test split, XGBoost scored the best accuracy at
+          0.769. Logistic regression reached 0.742, the random forest 0.750 and the
+          SVM 0.728. Soft voting came to 0.767, stacking 0.765 and hard voting 0.760.
         </p>
         <p>
-          For most of this dataset, the <strong>gradient-boosted ensemble was the
-          sweet spot</strong>: nearly BERT-level accuracy, a small fraction of the
-          compute, and far easier to reason about. BERT earned its keep only on the
-          genuinely ambiguous headlines.
+          So the <strong>ensembles roughly matched XGBoost but did not beat
+          it</strong>, at several times the cost. Macro-F1 sat around 0.60–0.65,
+          well below accuracy: the models are much better at the majority class than
+          at the other two.
         </p>
       </div>
 
       <div class="cs-stats">
-        <div class="cs-stat"><div class="cs-stat-n">~95%</div><div class="cs-stat-label">Accuracy from voting / stacking ensembles</div></div>
-        <div class="cs-stat"><div class="cs-stat-n">6+</div><div class="cs-stat-label">Model families compared on one pipeline</div></div>
+        <div class="cs-stat"><div class="cs-stat-n">0.769</div><div class="cs-stat-label">Best test accuracy (XGBoost), 728 headlines</div></div>
+        <div class="cs-stat"><div class="cs-stat-n">~0.6</div><div class="cs-stat-label">Macro-F1: the minority classes are the hard part</div></div>
         <div class="cs-stat"><div class="cs-stat-n">3</div><div class="cs-stat-label">Sentiment classes — positive, negative, neutral</div></div>
       </div>
     </section>
 
     <section class="cs-section">
       <div class="cs-section-num">§ 05 — What earned its keep</div>
-      <h2 class="cs-h">Preprocessing beat model swaps.</h2>
+      <h2 class="cs-h">Accuracy hid the weak classes.</h2>
       <div class="cs-prose">
         <p>
-          The single biggest accuracy jump didn't come from a fancier model — it
-          came from the domain-specific cleaning. Financial stopwords and careful
-          n-gram features lifted every model at once, which is a cheaper and more
-          durable win than chasing the next architecture.
-        </p>
-        <p>
-          Feature-importance analysis then paid that back in interpretability: you
-          could point at the exact financial terms driving a prediction, which
-          matters more in a regulated domain than a half-point of accuracy.
+          A 0.77 accuracy sounds respectable until macro-F1 shows how unevenly it is
+          earned. The gap between the two numbers was the most useful result in the
+          notebook: it says where the next effort should go, which is the minority
+          classes, not another model on top.
         </p>
       </div>
     </section>
@@ -209,14 +204,14 @@
       <h2 class="cs-h">Three things, next time.</h2>
       <ul class="cs-lessons">
         <li><div>
-          <h3>Fine-tune BERT on a larger domain corpus.</h3>
-          <p>The transformer's edge would widen with more BFSI-specific training
-          text; the current gap over ensembles is narrow partly for lack of data.</p>
+          <h3>Fix the class imbalance first.</h3>
+          <p>Class weights or resampling, judged on macro-F1, before trying any
+          bigger model.</p>
         </div></li>
         <li><div>
-          <h3>Report per-class F1, not just accuracy.</h3>
-          <p>Neutral is the easy class and inflates the headline number; per-class
-          precision and recall tell the honest story.</p>
+          <h3>Then try a fine-tuned transformer.</h3>
+          <p>A domain-tuned model is the obvious next experiment, scored on the same
+          split and the same metrics so the comparison stays fair.</p>
         </div></li>
         <li><div>
           <h3>Ship a real prediction interface.</h3>

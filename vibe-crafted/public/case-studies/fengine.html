@@ -56,15 +56,15 @@
       <p class="cs-deck">
         FENgine takes a single photograph of a chess position and returns a FEN
         string and a replayable PGN — perspective-corrected with OpenCV, read
-        square-by-square by a small CNN. This is how the pipeline is put
+        square-by-square by a small Keras classifier. This is how the pipeline is put
         together, and why the hard part was never the classifier.
       </p>
 
       <dl class="cs-meta-grid">
         <div><dt>Role</dt><dd>Solo build — CV &amp; full-stack</dd></div>
         <div><dt>Discipline</dt><dd>Image processing + deep learning</dd></div>
-        <div><dt>Stack</dt><dd>FastAPI · OpenCV · CNN · React</dd></div>
-        <div><dt>Status</dt><dd>Open-source project</dd></div>
+        <div><dt>Stack</dt><dd>FastAPI · OpenCV · Keras · React</dd></div>
+        <div><dt>Status</dt><dd>Prototype · accuracy not yet measured</dd></div>
       </dl>
     </div>
   </header>
@@ -147,7 +147,7 @@
         </div><div class="cs-arch-block-detail">Homography warps the board to a flat 800×800 square, then splits into 64 cells.</div></div>
         <div class="cs-arch-block"><div>
           <div class="cs-arch-block-tag">03 — Classify</div>
-          <div class="cs-arch-block-name">CNN per cell</div>
+          <div class="cs-arch-block-name">Classifier per cell</div>
         </div><div class="cs-arch-block-detail">Each 64×64 cell → one of 13 classes (six pieces × two colours + empty).</div></div>
         <div class="cs-arch-block"><div>
           <div class="cs-arch-block-tag">04 — Notation</div>
@@ -157,10 +157,10 @@
 
       <div class="cs-prose">
         <p>
-          The model was trained largely on <em>synthetic</em> data — tens of
-          thousands of board positions rendered programmatically with official
-          piece sprites, then jittered with rotation, brightness, and occlusion
-          so it wouldn't overfit to one clean render.
+          The repository ships the trained Keras model (<code>model.h5</code>) but
+          not the training code or the data it was trained on, so this page makes
+          no accuracy claim. Publishing both, with a held-out test score, is the
+          first item in § 06.
         </p>
       </div>
     </section>
@@ -170,8 +170,7 @@
       <h2 class="cs-h">Bad crops poison <em>everything downstream.</em></h2>
       <div class="cs-prose">
         <p>
-          The classifier reached strong validation accuracy quickly. The failures
-          in practice came almost entirely from the <strong>board-detection</strong>
+          In use, the failures came almost entirely from the <strong>board-detection</strong>
           step: a missed corner or a slightly-off quadrilateral shears the whole
           grid, and then every one of the 64 cells is cropped a few pixels wrong.
           A great piece classifier fed a sheared board produces confident nonsense.
@@ -184,7 +183,7 @@
       </div>
 
       <div class="cs-stats">
-        <div class="cs-stat"><div class="cs-stat-n">~97%</div><div class="cs-stat-label">Piece-classification validation accuracy</div></div>
+        <div class="cs-stat"><div class="cs-stat-n">64²</div><div class="cs-stat-label">Pixels per cell fed to the classifier</div></div>
         <div class="cs-stat"><div class="cs-stat-n">13</div><div class="cs-stat-label">Classes per cell — 12 pieces plus empty</div></div>
         <div class="cs-stat"><div class="cs-stat-n">64</div><div class="cs-stat-label">Cells classified from one warped board</div></div>
       </div>
@@ -212,16 +211,15 @@
       <h2 class="cs-h">Three things, next time.</h2>
       <ul class="cs-lessons">
         <li><div>
-          <h3>Invest in corner detection before the CNN.</h3>
+          <h3>Invest in corner detection before the classifier.</h3>
           <p>A dedicated corner/keypoint model would have removed the single
           biggest source of real-world failure earlier than any accuracy gain on
           the classifier.</p>
         </div></li>
         <li><div>
-          <h3>Close the synthetic-to-real gap deliberately.</h3>
-          <p>Synthetic renders train fast but miss real sets, shadows, and worn
-          pieces. A small labelled set of real photos for fine-tuning would pay
-          for itself.</p>
+          <h3>Publish the training code and a real score.</h3>
+          <p>Add the training script and data, then report accuracy on a held-out
+          set of real board photos, not on the images the model learnt from.</p>
         </div></li>
         <li><div>
           <h3>Return confidence per square.</h3>

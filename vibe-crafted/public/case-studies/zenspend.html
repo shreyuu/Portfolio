@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ZenSpend — Case Study · Shreyash Meshram</title>
-  <meta name="description" content="ZenSpend case study — designing a privacy-first AI expense coach that runs Llama locally so financial data never leaves the machine." />
+  <meta name="description" content="ZenSpend case study — a local-first expense logger on a local LLM (phi3:mini via Ollama), with pgvector search, so financial data stays on the machine." />
 
   <!-- Canonical + social card -->
   <link rel="canonical" href="https://www.shreyash.codes/case-studies/zenspend.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.shreyash.codes/case-studies/zenspend.html" />
   <meta property="og:title" content="ZenSpend — Case Study · Shreyash Meshram" />
-  <meta property="og:description" content="ZenSpend case study — designing a privacy-first AI expense coach that runs Llama locally so financial data never leaves the machine." />
+  <meta property="og:description" content="ZenSpend case study — a local-first expense logger on a local LLM (phi3:mini via Ollama), with pgvector search, so financial data stays on the machine." />
   <meta property="og:site_name" content="Shreyash Meshram" />
   <meta property="og:image" content="https://www.shreyash.codes/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ZenSpend — Case Study · Shreyash Meshram" />
-  <meta name="twitter:description" content="ZenSpend case study — designing a privacy-first AI expense coach that runs Llama locally so financial data never leaves the machine." />
+  <meta name="twitter:description" content="ZenSpend case study — a local-first expense logger on a local LLM (phi3:mini via Ollama), with pgvector search, so financial data stays on the machine." />
   <meta name="twitter:image" content="https://www.shreyash.codes/og-image.png" />
   <meta name="theme-color" content="#e9eef4" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0f16" media="(prefers-color-scheme: dark)" />
@@ -437,10 +437,10 @@
       </div>
       <h1 class="cs-title">A privacy-first<br>expense coach<br><em>that never leaves your machine.</em></h1>
       <p class="cs-deck">
-        ZenSpend is an AI expense tracker that runs a local Llama via Ollama —
-        meaning your financial data is read, classified, and queried without ever
-        touching a third-party API. This is the story of why I built it that way,
-        what broke first, and what shipped.
+        ZenSpend is a prototype expense logger that runs a local LLM (phi3:mini)
+        via Ollama, so what you spend is written down and searched without ever
+        touching a third-party API. This is why I built it that way, what works
+        today, and what is still only a plan.
       </p>
 
       <dl class="cs-meta-grid">
@@ -450,7 +450,7 @@
         </div>
         <div>
           <dt>Timeline</dt>
-          <dd>Six weekends, evenings</dd>
+          <dd>Jul – Aug 2025</dd>
         </div>
         <div>
           <dt>Stack</dt>
@@ -458,7 +458,7 @@
         </div>
         <div>
           <dt>Status</dt>
-          <dd>Personal use, open-source</dd>
+          <dd>Prototype · open-source</dd>
         </div>
       </dl>
     </div>
@@ -510,27 +510,21 @@
     <!-- Constraints -->
     <section class="cs-section">
       <div class="cs-section-num">§ 02 — Constraints</div>
-      <h2 class="cs-h">Three rules I refused to break.</h2>
+      <h2 class="cs-h">Two rules I set first.</h2>
       <ul class="cs-lessons">
         <li>
           <div>
             <h3>No outbound calls for inference.</h3>
-            <p>If the laptop is offline, ZenSpend still works. Categorisation,
-            search, and the chat coach all run on a local Llama 3 via Ollama.</p>
+            <p>Entry and search run on a local model, phi3:mini served by Ollama on
+            the same machine. No third-party AI API is called.</p>
           </div>
         </li>
         <li>
           <div>
-            <h3>Plain-text exports must always be possible.</h3>
-            <p>Every transaction is just a row in Postgres. No proprietary format,
-            no lock-in. <code>pg_dump</code> is the export button.</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>The UI is not allowed to feel like a database admin tool.</h3>
-            <p>Most finance UIs default to grid + sidebar + 200 chart options.
-            ZenSpend is a chat surface with one strong opinion at a time.</p>
+            <h3>Never let the model do arithmetic.</h3>
+            <p>A language model will produce a plausible total that is wrong.
+            Totals belong in SQL, which is why that path is designed in and not yet
+            claimed as done.</p>
           </div>
         </li>
       </ul>
@@ -539,141 +533,92 @@
     <!-- Architecture -->
     <section class="cs-section">
       <div class="cs-section-num">§ 03 — Architecture</div>
-      <h2 class="cs-h">Four boxes, one machine.</h2>
-      <div class="cs-prose">
-        <p>
-          The system is deliberately small. Each transaction passes through four
-          stages — ingest, embed, store, retrieve — and the whole pipeline runs
-          inside a single <code>docker compose up</code> on a M-series MacBook.
-        </p>
-      </div>
+      <h2 class="cs-h">Say it, store it, find it.</h2>
 
       <div class="cs-arch">
         <div class="cs-arch-block">
           <div>
-            <div class="cs-arch-block-tag">01 — Ingest</div>
-            <div class="cs-arch-block-name">CSV / OFX</div>
+            <div class="cs-arch-block-tag">01 — Enter</div>
+            <div class="cs-arch-block-name">Natural language</div>
           </div>
-          <div class="cs-arch-block-detail">FastAPI parses statement files, normalises currency &amp; merchant.</div>
+          <div class="cs-arch-block-detail">Type an expense the way you'd say it; the local model turns it into a structured entry.</div>
         </div>
         <div class="cs-arch-block">
           <div>
-            <div class="cs-arch-block-tag">02 — Embed</div>
-            <div class="cs-arch-block-name">Local Llama</div>
+            <div class="cs-arch-block-tag">02 — Agent</div>
+            <div class="cs-arch-block-name">LangChain tools</div>
           </div>
-          <div class="cs-arch-block-detail">Ollama serves embedding + chat via HTTP on localhost:11434.</div>
+          <div class="cs-arch-block-detail">phi3:mini via Ollama picks the tool to call: add, search, or (planned) query totals.</div>
         </div>
         <div class="cs-arch-block">
           <div>
             <div class="cs-arch-block-tag">03 — Store</div>
             <div class="cs-arch-block-name">Postgres + pgvector</div>
           </div>
-          <div class="cs-arch-block-detail">Transactions + embedding column, indexed for ANN search.</div>
+          <div class="cs-arch-block-detail">Each expense is kept as a row and as an embedding, for semantic search.</div>
         </div>
         <div class="cs-arch-block">
           <div>
-            <div class="cs-arch-block-tag">04 — Retrieve</div>
-            <div class="cs-arch-block-name">React surface</div>
+            <div class="cs-arch-block-tag">04 — Surface</div>
+            <div class="cs-arch-block-name">FastAPI + React</div>
           </div>
-          <div class="cs-arch-block-detail">Chat coach queries vectors + SQL aggregates side-by-side.</div>
+          <div class="cs-arch-block-detail">A FastAPI back end serves a React client.</div>
         </div>
-      </div>
-
-      <div class="cs-prose">
-        <p>
-          The interesting bit is step 03: every transaction stores
-          both a structured row <em>and</em> its embedding. That means
-          <em>"how much do I spend on caffeine in a stressful week?"</em>
-          is one vector search joined to one SQL aggregate — not a
-          retraining job, not a re-prompt, just a hybrid query.
-        </p>
       </div>
     </section>
 
-    <!-- What broke first -->
+    <!-- Status -->
     <section class="cs-section">
-      <div class="cs-section-num">§ 04 — What broke first</div>
-      <h2 class="cs-h">Local models lie <em>differently</em> than hosted ones.</h2>
+      <div class="cs-section-num">§ 04 — What works, and what doesn't yet</div>
+      <h2 class="cs-h">A prototype, <em>described as one.</em></h2>
       <div class="cs-prose">
         <p>
-          The first painful lesson was that a 7B local model categorises
-          merchants competently but fabricates totals when asked a numeric
-          question. It would happily report I spent £312 on groceries when the
-          real number was £267 — close enough to sound right, wrong enough to
-          ruin the tool.
-        </p>
-        <p>
-          The fix was unglamorous: <strong>never let the model do arithmetic.</strong>
-          Numbers come from SQL. The LLM only does three things — classify,
-          summarise, and pick the right query template. Once that boundary was
-          enforced, every accuracy bug disappeared at once.
+          Natural-language entry and semantic search over past expenses work. The
+          SQL path for totals is not built: the <code>query_expenses</code> tool is
+          a stub, and there are no tests yet.
         </p>
       </div>
 
       <div class="cs-stats">
         <div class="cs-stat">
-          <div class="cs-stat-n">94%</div>
-          <div class="cs-stat-label">Categorisation accuracy on my 18-month statement set</div>
-        </div>
-        <div class="cs-stat">
-          <div class="cs-stat-n">~180ms</div>
-          <div class="cs-stat-label">Median chat-to-answer latency on M2 Pro, fully local</div>
-        </div>
-        <div class="cs-stat">
           <div class="cs-stat-n">0</div>
-          <div class="cs-stat-label">Outbound network calls during normal use</div>
+          <div class="cs-stat-label">Third-party AI APIs called</div>
+        </div>
+        <div class="cs-stat">
+          <div class="cs-stat-n">1</div>
+          <div class="cs-stat-label">Local model, phi3:mini, served by Ollama</div>
+        </div>
+        <div class="cs-stat">
+          <div class="cs-stat-n">2</div>
+          <div class="cs-stat-label">Things still to build: SQL totals and tests</div>
         </div>
       </div>
     </section>
 
-    <!-- Design -->
+    <!-- Next -->
     <section class="cs-section">
-      <div class="cs-section-num">§ 05 — Designing the surface</div>
-      <h2 class="cs-h">A coach, not a dashboard.</h2>
-      <div class="cs-prose">
-        <p>
-          The biggest design call was rejecting the spreadsheet. Most finance
-          tools open onto a wall of categories, totals, and pie charts. That
-          layout assumes you already know what to ask. I wanted the opposite:
-          one prompt at the top, one chart at the bottom, one piece of advice
-          in between.
-        </p>
-        <p>
-          The chat coach is therefore the entire app. Charts and tables exist,
-          but they appear <em>inside</em> a conversation as the model decides
-          they're warranted — closer to a teammate explaining your week than a
-          tool you have to operate.
-        </p>
-      </div>
-    </section>
-
-    <!-- What I'd do differently -->
-    <section class="cs-section">
-      <div class="cs-section-num">§ 06 — What I'd do differently</div>
-      <h2 class="cs-h">Three things, if I built it again.</h2>
+      <div class="cs-section-num">§ 05 — Next</div>
+      <h2 class="cs-h">Three things, in order.</h2>
       <ul class="cs-lessons">
         <li>
           <div>
-            <h3>Ship without the chart kit.</h3>
-            <p>I spent a week wiring Recharts before realising the chat coach
-            answered most questions in a sentence. The dashboard is now the
-            least-used surface.</p>
+            <h3>Build the SQL path for totals.</h3>
+            <p>Replace the <code>query_expenses</code> stub with SQL aggregates, so
+            every number the app shows comes from the database.</p>
           </div>
         </li>
         <li>
           <div>
-            <h3>Treat the prompt template as a versioned artefact.</h3>
-            <p>Categorisation behaviour drifted whenever I tweaked the system
-            prompt. Tagging each prompt with a version + a small eval set would
-            have caught regressions weeks earlier.</p>
+            <h3>Add tests.</h3>
+            <p>Start with the parts that must be exact: parsing an entry and
+            computing a total.</p>
           </div>
         </li>
         <li>
           <div>
-            <h3>Make "explain this charge" a first-class action.</h3>
-            <p>The single feature people actually used in dogfooding was
-            asking the model "what was this £42 thing on Tuesday?" — and that
-            was hidden three menus deep in the prototype.</p>
+            <h3>Measure categorisation.</h3>
+            <p>A small labelled set of real entries, so any accuracy figure on this
+            page has something behind it.</p>
           </div>
         </li>
       </ul>

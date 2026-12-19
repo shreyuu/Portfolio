@@ -45,8 +45,8 @@ export function Contact() {
           <Reveal delay={120}>
             <div>
               <p className="out__lede">
-                I&rsquo;m looking for full-stack and AI engineering roles, and
-                I&rsquo;m available to start now.
+                I&rsquo;m looking for graduate and junior roles in data science,
+                ML and Python engineering, across the UK, hybrid or remote.
                 Hiring, building something, or just want to argue about
                 evaluation metrics — either way, write.
               </p>
