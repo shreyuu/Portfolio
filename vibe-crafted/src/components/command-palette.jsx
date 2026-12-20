@@ -10,6 +10,15 @@ import { lockScroll } from "../lib/scroll-lock.js";
 // the palette closes itself.
 const NOTICE_MS = 900;
 
+// Lights the part of a label that matched the query, so it's clear why a
+// result is listed (a match found only in a project's stack lights nothing)
+function Highlight({ text, query }) {
+  const q = query.trim();
+  const at = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<mark>{text.slice(at, at + q.length)}</mark>{text.slice(at + q.length)}</>;
+}
+
 function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
   const p = PORTFOLIO || {};
   const sections = [
@@ -55,7 +64,8 @@ function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
       run: async () => {
         const ok = await copyText(p.email || "");
         notify(ok ? "Email address copied" : `Couldn't copy. The address is ${p.email}`);
-        window.setTimeout(() => setOpen(false), NOTICE_MS);
+        // A failure stays open, so the address in the footer can be read
+        if (ok) window.setTimeout(() => setOpen(false), NOTICE_MS);
       },
     },
     {
@@ -129,7 +139,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
     const q = query.trim().toLowerCase();
     if (!q) return commands;
     return commands.filter((c) =>
-      `${c.label} ${c.section || ""} ${c.hint || ""} ${c.keywords || ""}`.toLowerCase().includes(q)
+      `${c.label} ${c.section || ""} ${c.keywords || ""}`.toLowerCase().includes(q)
     );
   }, [commands, query]);
 
@@ -220,6 +230,11 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
           className="cmdk-input"
           type="text"
           placeholder="Search sections, projects, actions…"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="go"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onInputKey}
@@ -231,10 +246,15 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
             filtered[selectedIdx] ? `cmdk-opt-${filtered[selectedIdx].id}` : undefined
           }
         />
-        {filtered.length === 0 ? (
-          <div className="cmdk-empty">No matches for &quot;{query}&quot;</div>
-        ) : (
-          <ul className="cmdk-list" id="cmdk-list" ref={listRef} role="listbox">
+        {/* The listbox stays mounted, empty, so aria-controls always points
+            at something; CSS hides it while it has no options */}
+        {filtered.length === 0 && (
+          <p className="cmdk-empty">
+            Nothing matches <strong>{query.trim()}</strong>. Try a section, a project
+            name, or a tool such as <strong>fastapi</strong>.
+          </p>
+        )}
+        <ul className="cmdk-list" id="cmdk-list" ref={listRef} role="listbox" aria-label="Commands">
             {filtered.map((c, i) => (
               <li
                 key={c.id}
@@ -252,32 +272,18 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
                   }
                 }}
               >
-                <span className="cmdk-icon">{c.icon}</span>
-                <span>
-                  {c.label}
-                  {c.hint && (
-                    <span style={{ color: "var(--ink-mute)", marginLeft: 10, fontSize: 12 }}>
-                      · {c.hint}
-                    </span>
-                  )}
-                </span>
+                <span className="cmdk-icon" aria-hidden="true">{c.icon}</span>
+                <span className="cmdk-label"><Highlight text={c.label} query={query} /></span>
                 <span className="cmdk-kbd">{c.section}</span>
               </li>
             ))}
-          </ul>
-        )}
-        <div className="mono" style={{
-          padding: "10px 24px",
-          borderTop: "1px solid var(--rule-soft)",
-          fontSize: "var(--t-micro)", letterSpacing: "0.16em", textTransform: "uppercase",
-          color: "var(--ink-mute)",
-          display: "flex", justifyContent: "space-between", gap: 12,
-        }}>
+        </ul>
+        <div className="cmdk-foot">
           {notice ? (
-            <span style={{ color: "var(--ink)" }}>{notice}</span>
+            <span className="cmdk-foot__notice">{notice}</span>
           ) : (
             <>
-              <span>↑ ↓ Navigate · ↵ Select · ESC Close</span>
+              <span className="cmdk-foot__keys" aria-hidden="true">↑ ↓ Navigate · ↵ Select · Esc Close</span>
               <span>{filtered.length} result{filtered.length === 1 ? "" : "s"}</span>
             </>
           )}

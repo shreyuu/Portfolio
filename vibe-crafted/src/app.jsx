@@ -1,6 +1,7 @@
 // App shell — theme management + tweaks + command palette + project detail overlay
 
 import React from "react";
+import { flushSync } from "react-dom";
 import { Nav, ScrollProgress, Spine } from "./components/nav.jsx";
 import { CommandPalette } from "./components/command-palette.jsx";
 import {
@@ -99,26 +100,32 @@ export function App() {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
 
-  // Smooth theme transitions: add a class for ~360ms while colours animate
+  // Theme change as one cross-fade of two page snapshots (View Transitions),
+  // composited as a single layer. Transitioning colour on every element
+  // re-styled ~1,500 nodes a frame and dropped to ~15fps on a slow CPU.
+  // No API, reduced motion or a hidden tab (which renders no frames for the
+  // transition to wait on): the switch is instant.
   const setTheme = React.useCallback((nextTheme) => {
     if (nextTheme === theme) return;
-    const root = document.documentElement;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      root.classList.add("theme-transition");
-      window.setTimeout(() => root.classList.remove("theme-transition"), 360);
-    }
-    setThemeState(nextTheme);
     saveTheme(nextTheme);
+    const apply = () => flushSync(() => setThemeState(nextTheme));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canFade = typeof document.startViewTransition === "function" && document.visibilityState === "visible";
+    if (reduced || !canFade) {
+      apply();
+      return;
+    }
+    // A second toggle mid-fade skips the first fade; that is expected, not an error
+    document.startViewTransition(apply).ready.catch(() => {});
   }, [theme]);
 
-  // Apply theme attribute
-  React.useEffect(() => {
+  // Apply theme attribute and accent before paint (layout effects), so the
+  // view transition's "after" snapshot already has the new theme
+  React.useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  // Apply accent
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const accent = theme === "dark" ? values.accentDark : values.accent;
     document.documentElement.style.setProperty("--accent", accent);
   }, [values.accent, values.accentDark, theme]);
@@ -168,7 +175,8 @@ export function App() {
       <Spine />
       <Nav theme={theme} setTheme={setTheme} openCmdK={() => setCmdkOpen(true)} />
 
-      <main id="main">
+      {/* tabIndex -1: the skip link moves focus here, not just the scroll */}
+      <main id="main" tabIndex={-1}>
         <Hero onOpenProject={openProject} />
         <About onShowStack={showStack} />
         <Projects

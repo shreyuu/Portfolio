@@ -21,6 +21,12 @@ const SECTIONS = [
 // globals.css); below it the recorder has nothing to draw into.
 const SPINE_QUERY = "(min-width: 1180px)";
 
+// Each sample carries ±0.025 of deliberate noise, so "at rest" means inside
+// that band, not zero. A little headroom keeps float error from holding the
+// loop open.
+const NOISE_FLOOR = 0.03;
+const PEN_AT_REST = 0.005;
+
 /**
  * Has the recorder gone quiet enough to stop drawing until the next scroll?
  *
@@ -28,12 +34,14 @@ const SPINE_QUERY = "(min-width: 1180px)";
  * and `pen` is the current pen offset. Returning true pauses the rAF loop: the
  * canvas keeps its last frame, and the next scroll event starts it again.
  *
- * TODO(you): decide what "settled" means. Each sample carries ±0.025 of
- * deliberate noise, so the trace never reads exactly zero. Returning false
- * keeps today's behaviour (draw every frame while the spine is visible).
+ * Settled = the pen has come back to rest and every sample still on the drum
+ * is noise. From then on each frame would draw the same flat line, so holding
+ * the last one looks identical and costs nothing. A scroll burst therefore
+ * runs the loop for about three seconds (the drum's length), then it sleeps.
  */
-function hasTraceSettled(buf, pen) {
-  return false;
+export function hasTraceSettled(buf, pen) {
+  if (Math.abs(pen) > PEN_AT_REST) return false;
+  return buf.every((v) => Math.abs(v) < NOISE_FLOOR);
 }
 
 // Scroll position as 0–100, read at most once per frame
@@ -186,10 +194,16 @@ export function Spine() {
       }
     };
     resize();
-    window.addEventListener("resize", resize);
 
     if (reduced) {
-      return () => window.removeEventListener("resize", resize);
+      // The axis colours follow the theme, so redraw it when the theme flips
+      const themeObs = new MutationObserver(resize);
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+      window.addEventListener("resize", resize);
+      return () => {
+        window.removeEventListener("resize", resize);
+        themeObs.disconnect();
+      };
     }
 
     const frame = () => {
@@ -245,7 +259,16 @@ export function Spine() {
       resize();
       start();
     };
+    // Resizing clears the canvas, and a theme change recolours it: either
+    // way a sleeping recorder has to draw again.
+    const redraw = () => {
+      resize();
+      start();
+    };
+    const themeObs = new MutationObserver(start);
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 
+    window.addEventListener("resize", redraw);
     window.addEventListener("scroll", start, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     wide.addEventListener("change", onWidth);
@@ -253,7 +276,8 @@ export function Spine() {
 
     return () => {
       stop();
-      window.removeEventListener("resize", resize);
+      themeObs.disconnect();
+      window.removeEventListener("resize", redraw);
       window.removeEventListener("scroll", start);
       document.removeEventListener("visibilitychange", onVisibility);
       wide.removeEventListener("change", onWidth);
@@ -288,7 +312,7 @@ export function ScrollProgress() {
   const pct = useScrollPercent();
   return (
     <div className="scroll-progress" aria-hidden="true">
-      <div className="scroll-progress__fill" style={{ width: `${pct}%` }} />
+      <div className="scroll-progress__fill" style={{ transform: `scaleX(${pct / 100})` }} />
     </div>
   );
 }
@@ -299,26 +323,13 @@ export function ThemeToggle({ theme, setTheme }) {
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={`${isDark ? "Dark" : "Light"} theme, switch to ${isDark ? "light" : "dark"}`}
-      className="lbl nav-toggle"
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 8,
-        color: "var(--ink)",
-        padding: "9px 11px",
-        border: "1px solid var(--rule-soft)",
-      }}
+      className="lbl nav-ctl nav-toggle"
     >
-      {/* Gain meter: two bars, the lit one is the active mode */}
-      <span style={{ display: "inline-flex", gap: 2, alignItems: "flex-end" }}>
-        <span style={{
-          width: 3, height: 9, background: isDark ? "var(--rule-soft)" : "var(--accent)",
-          transition: "background .3s ease",
-        }} />
-        <span style={{
-          width: 3, height: 13, background: isDark ? "var(--accent)" : "var(--rule-soft)",
-          transition: "background .3s ease",
-        }} />
+      {/* Gain meter: two bars, the lit one is the active mode. The word
+          beside it says the same thing for anyone who can't tell the bars. */}
+      <span className="nav-toggle__meter" aria-hidden="true">
+        <span className={isDark ? "" : "on"} />
+        <span className={isDark ? "on" : ""} />
       </span>
       <span className="nav-toggle__txt">{isDark ? "Dark" : "Light"}</span>
     </button>
@@ -374,25 +385,11 @@ export function Nav({ theme, setTheme, openCmdK }) {
   ];
 
   return (
-    <nav
-      style={{
-        position: "fixed",
-        top: 0, left: 0, right: 0,
-        zIndex: 800,
-        padding: "12px 0",
-        transition: "background .3s ease, border-color .3s ease, backdrop-filter .3s ease",
-        background: scrolled ? "color-mix(in oklab, var(--bg) 82%, transparent)" : "transparent",
-        backdropFilter: scrolled ? "blur(12px) saturate(1.15)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(12px) saturate(1.15)" : "none",
-        borderBottom: `1px solid ${scrolled ? "var(--rule-hair)" : "transparent"}`,
-      }}
-    >
-      <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20 }}>
+    <nav className={`nav${scrolled ? " is-scrolled" : ""}`} aria-label="Main">
+      <div className="wrap nav__bar">
 
         {/* Nameplate */}
-        <a href="#top" style={{
-          display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none",
-        }}>
+        <a href="#top" className="nav__home">
           <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true" style={{ flex: "none" }}>
             <path d="M4 42 L17 42 L23 18 L32 54 L41 10 L47 42 L60 42" fill="none"
               stroke="var(--accent)" strokeWidth="5" strokeLinecap="square" strokeLinejoin="miter" />
@@ -403,41 +400,27 @@ export function Nav({ theme, setTheme, openCmdK }) {
           </span>
         </a>
 
-        <ul style={{ display: "flex", listStyle: "none", gap: 26, margin: 0, padding: 0 }} className="nav-links">
+        <ul className="nav-links">
           {items.map((it) => (
             <li key={it.href}>
-              <a href={it.href} className="lbl nav-link" style={{ textDecoration: "none" }}>
-                {it.label}
-              </a>
+              <a href={it.href} className="lbl nav-link">{it.label}</a>
             </li>
           ))}
         </ul>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="nav__ctls">
           <button
             type="button"
             onClick={openCmdK}
             aria-label="Query, open the command palette"
             aria-keyshortcuts="Meta+K Control+K"
-            className="lbl cmdk-trigger"
-            style={{
-              display: "inline-flex", alignItems: "center", gap: 9,
-              padding: "9px 11px",
-              border: "1px solid var(--rule-soft)",
-              background: "transparent",
-            }}
+            className="lbl nav-ctl cmdk-trigger"
           >
             <span>Query</span>
-            <span className="mono" style={{
-              padding: "1px 5px",
-              border: "1px solid var(--rule-soft)",
-              fontSize: "var(--t-micro)",
-              color: "var(--ink)",
-              fontVariationSettings: '"wdth" 80, "wght" 500',
-            }}>⌘K</span>
+            <kbd className="nav-kbd">⌘K</kbd>
           </button>
 
-          <a href={PORTFOLIO.resume} download className="stamp" aria-label="CV, download PDF" style={{ padding: "9px 13px" }}>
+          <a href={PORTFOLIO.resume} download className="stamp stamp--sm" aria-label="CV, download PDF">
             <span>CV</span>
             <Download size={11} />
           </a>
@@ -451,101 +434,85 @@ export function Nav({ theme, setTheme, openCmdK }) {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="nav-burger"
-            style={{
-              display: "none",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 38, height: 38,
-              border: "1px solid var(--rule-soft)",
-              color: "var(--ink)",
-              flexDirection: "column",
-              gap: 4,
-            }}
+            className={`nav-ctl nav-burger${menuOpen ? " is-open" : ""}`}
           >
-            <span style={{
-              width: 15, height: 1.5, background: "currentColor", display: "block",
-              transition: "transform .25s ease",
-              transform: menuOpen ? "translateY(2.75px) rotate(45deg)" : "none",
-            }} />
-            <span style={{
-              width: 15, height: 1.5, background: "currentColor", display: "block",
-              transition: "transform .25s ease",
-              transform: menuOpen ? "translateY(-2.75px) rotate(-45deg)" : "none",
-            }} />
+            <span />
+            <span />
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu. Inert while closed, so its links leave the tab order and
+          the accessibility tree together. */}
       <div
         id="mobile-menu"
-        className="nav-mobile"
-        aria-hidden={!menuOpen}
-        style={{
-          position: "fixed",
-          top: 0, left: 0, right: 0, bottom: 0,
-          background: "var(--bg)",
-          zIndex: -1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 clamp(20px, 6vw, 48px)",
-          opacity: menuOpen ? 1 : 0,
-          pointerEvents: menuOpen ? "auto" : "none",
-          transition: "opacity 240ms ease",
-        }}
+        className={`nav-mobile${menuOpen ? " open" : ""}`}
+        inert={menuOpen ? undefined : ""}
       >
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
-          {items.map((it, i) => (
-            <li key={it.href}>
-              <a
-                href={it.href}
-                onClick={() => closeMenu(false)}
-                className="display"
-                tabIndex={menuOpen ? 0 : -1}
-                style={{
-                  display: "flex",
-                  alignItems: "baseline",
-                  gap: 14,
-                  textDecoration: "none",
-                  fontSize: "clamp(28px, 8vw, 46px)",
-                  fontVariationSettings: '"wdth" 80, "wght" 600',
-                  color: "var(--ink)",
-                  padding: "10px 0",
-                  borderBottom: "1px solid var(--rule-hair)",
-                  transform: menuOpen ? "none" : "translateY(12px)",
-                  opacity: menuOpen ? 1 : 0,
-                  transition: `transform 380ms cubic-bezier(.2,.7,.2,1) ${70 + i * 55}ms, opacity 320ms ease ${70 + i * 55}ms`,
-                }}
-              >
-                <span className="lbl" style={{ color: "var(--accent)", fontSize: "var(--t-micro)" }}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {it.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a
-          href={PORTFOLIO.resume}
-          download
-          onClick={() => closeMenu(false)}
-          className="stamp stamp--hot"
-          tabIndex={menuOpen ? 0 : -1}
-          style={{
-            marginTop: 34,
-            alignSelf: "flex-start",
-            opacity: menuOpen ? 1 : 0,
-            transition: "opacity 340ms ease 330ms",
-          }}
-        >
-          <span>Download CV (PDF)</span>
-          <Download size={12} />
-        </a>
+        <div className="nav-mobile__inner">
+          <ul className="nav-mobile__list">
+            {items.map((it, i) => (
+              <li key={it.href}>
+                <a
+                  href={it.href}
+                  onClick={() => closeMenu(false)}
+                  className="display nav-mobile__link"
+                  style={{ "--i": i }}
+                >
+                  <span className="lbl nav-mobile__idx">{String(i + 1).padStart(2, "0")}</span>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={PORTFOLIO.resume}
+            download
+            onClick={() => closeMenu(false)}
+            className="stamp stamp--hot nav-mobile__cv"
+          >
+            <span>Download CV (PDF)</span>
+            <Download size={12} />
+          </a>
+        </div>
       </div>
 
       <style>{`
+        .nav {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          z-index: var(--z-nav);
+          padding: 12px 0;
+          border-bottom: 1px solid transparent;
+          transition: background-color var(--dur-3) ease, border-color var(--dur-3) ease;
+        }
+
+        /* Solid once scrolled, not frosted. A translucent bar let the page
+           under it pull the muted labels below 4.5:1, and a blur repaints on
+           every scrolled frame. Never put backdrop-filter (or filter,
+           transform) on .nav itself: it becomes the containing block for
+           the fixed menu inside it, and the full-screen menu shrinks to the
+           bar's 62px. */
+        .nav.is-scrolled {
+          background-color: var(--bg);
+          border-bottom-color: var(--rule-hair);
+        }
+
+        .nav__bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--s-5);
+        }
+
+        .nav__home {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+          text-decoration: none;
+        }
+
         .nav-plate {
           display: flex;
           flex-direction: column;
@@ -566,12 +533,167 @@ export function Nav({ theme, setTheme, openCmdK }) {
           white-space: nowrap;
         }
 
-        .nav-link { transition: color .22s ease; }
-        .nav-link:hover { color: var(--accent); }
-        .cmdk-trigger { transition: border-color .22s ease, color .22s ease; }
-        .cmdk-trigger:hover { border-color: var(--ink); color: var(--ink); }
-        .nav-toggle { transition: border-color .22s ease; }
-        .nav-toggle:hover { border-color: var(--ink); }
+        .nav-links {
+          display: flex;
+          gap: 26px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+
+        .nav-link {
+          text-decoration: none;
+          transition: color var(--dur-2) ease;
+        }
+
+        .nav__ctls {
+          display: flex;
+          align-items: center;
+          gap: var(--s-2);
+          flex: none;
+        }
+
+        /* Every control in the bar shares one height and one hairline */
+        .nav-ctl {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--s-2);
+          min-height: var(--control-h-sm);
+          padding: 0 11px;
+          border: 1px solid var(--rule-soft);
+          color: var(--ink);
+          transition: border-color var(--dur-2) ease, color var(--dur-2) ease;
+        }
+
+        .nav-kbd {
+          font-family: var(--mono);
+          font-size: var(--t-micro);
+          font-variation-settings: "wdth" 80, "wght" 500;
+          letter-spacing: 0.04em;
+          line-height: 1.4;
+          padding: 1px 5px;
+          border: 1px solid var(--rule-soft);
+          color: var(--ink);
+        }
+
+        /* Room for the longer word, so the controls to its left don't jump
+           one character on every theme change */
+        .nav-toggle__txt { display: inline-block; min-width: calc(5ch + 5 * 0.16em); text-align: left; }
+
+        .nav-toggle__meter {
+          display: inline-flex;
+          gap: 2px;
+          align-items: flex-end;
+        }
+
+        .nav-toggle__meter > span {
+          width: 3px;
+          background: var(--rule-soft);
+          transition: background var(--dur-3) ease;
+        }
+
+        .nav-toggle__meter > span:first-child { height: 9px; }
+        .nav-toggle__meter > span:last-child { height: 13px; }
+        .nav-toggle__meter > span.on { background: var(--accent); }
+
+        .nav-burger {
+          display: none;
+          width: var(--control-h-sm);
+          padding: 0;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .nav-burger > span {
+          display: block;
+          width: 15px;
+          height: 1.5px;
+          background: currentColor;
+          transition: transform .25s var(--ease);
+        }
+
+        .nav-burger.is-open > span:first-child { transform: translateY(2.75px) rotate(45deg); }
+        .nav-burger.is-open > span:last-child { transform: translateY(-2.75px) rotate(-45deg); }
+
+        @media (hover: hover) and (pointer: fine) {
+          .nav-link:hover { color: var(--accent); }
+          .nav-ctl:hover { border-color: var(--ink); }
+        }
+
+        .nav-ctl:active { border-color: var(--ink); }
+
+        /* Mobile menu: a full-viewport sheet under the bar. Auto margins on
+           the inner block centre it when there is room and fall back to
+           top-aligned scrolling when there is not (a phone on its side), so
+           no link is ever pushed above the top edge out of reach. */
+        .nav-mobile {
+          position: fixed;
+          inset: 0;
+          z-index: -1;
+          display: flex;
+          flex-direction: column;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding:
+            calc(var(--nav-h) + var(--s-4) + env(safe-area-inset-top))
+            clamp(20px, 6vw, 48px)
+            calc(var(--s-8) + env(safe-area-inset-bottom));
+          background: var(--bg);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 240ms ease;
+        }
+
+        .nav-mobile.open { opacity: 1; pointer-events: auto; }
+
+        .nav-mobile__inner { margin-block: auto; }
+
+        .nav-mobile__list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: grid;
+          gap: var(--s-1);
+        }
+
+        .nav-mobile__link {
+          display: flex;
+          align-items: baseline;
+          gap: 14px;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--rule-hair);
+          /* Capped by height too: a phone on its side has width to spare and
+             no height, and the last link fell below the fold */
+          font-size: clamp(26px, min(8vw, 8vh), 46px);
+          font-size: clamp(26px, min(8vw, 8svh), 46px);
+          font-variation-settings: "wdth" 80, "wght" 600;
+          line-height: 1.05;
+          color: var(--ink);
+          text-decoration: none;
+          opacity: 0;
+          transform: translateY(12px);
+          transition:
+            transform 380ms var(--ease) calc(70ms + var(--i) * 55ms),
+            opacity 320ms ease calc(70ms + var(--i) * 55ms);
+        }
+
+        .nav-mobile.open .nav-mobile__link { opacity: 1; transform: none; }
+
+        .nav-mobile__idx { color: var(--accent); font-size: var(--t-micro); }
+
+        .nav-mobile__cv {
+          margin-top: 34px;
+          opacity: 0;
+          transition: opacity 340ms ease 330ms;
+        }
+
+        .nav-mobile.open .nav-mobile__cv { opacity: 1; }
+
+        @media (max-height: 500px) {
+          .nav-mobile__link { padding: 6px 0; }
+          .nav-mobile__cv { margin-top: var(--s-4); }
+        }
 
         /* Below this the plate would collide with the controls */
         @media (max-width: 620px) {
@@ -584,12 +706,13 @@ export function Nav({ theme, setTheme, openCmdK }) {
         }
 
         @media (max-width: 940px) {
-          .nav-links { display: none !important; }
-          .cmdk-trigger { display: none !important; }
-          .nav-burger { display: inline-flex !important; }
+          .nav-links { display: none; }
+          .cmdk-trigger { display: none; }
+          .nav-burger { display: inline-flex; }
         }
+
         @media (min-width: 941px) {
-          .nav-mobile { display: none !important; }
+          .nav-mobile { display: none; }
         }
       `}</style>
     </nav>

@@ -90,7 +90,7 @@ html[data-theme="dark"] {
 
   --ink:       #e4ecf6;
   --ink-soft:  #97a9c0;
-  --ink-mute:  #70839b;
+  --ink-mute:  #788ba3;   /* 5.51:1 on --bg, 5.06:1 on --bg-raised */
 
   --rule:      #e4ecf6;
   --rule-soft: rgba(228, 236, 246, 0.16);

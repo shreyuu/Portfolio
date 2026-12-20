@@ -23,14 +23,28 @@ const RACK = [
 // the browser's own behaviour, so the readout can open in a new tab.
 const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
+const MINUTE_MS = 60_000;
+
+// The clock reads hours and minutes, so it re-renders once a minute, on the
+// minute, instead of polling and lagging the real time by up to 30s.
+function useMinuteClock() {
+  const [time, setTime] = React.useState(() => new Date());
+  React.useEffect(() => {
+    let id = 0;
+    const tick = () => {
+      const now = new Date();
+      setTime(now);
+      id = window.setTimeout(tick, MINUTE_MS - (now.getTime() % MINUTE_MS) + 50);
+    };
+    id = window.setTimeout(tick, MINUTE_MS - (Date.now() % MINUTE_MS) + 50);
+    return () => window.clearTimeout(id);
+  }, []);
+  return time;
+}
+
 export function Hero({ onOpenProject }) {
   const p = PORTFOLIO;
-  const [time, setTime] = React.useState(() => new Date());
-
-  React.useEffect(() => {
-    const id = setInterval(() => setTime(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const time = useMinuteClock();
 
   // The zone label comes from Intl too, so it reads BST in summer and GMT in
   // winter instead of a hard-coded suffix that is wrong half the year.
@@ -49,12 +63,19 @@ export function Hero({ onOpenProject }) {
         {/* Instrument header strip */}
         <div className="hero__strip">
           <span className="lbl" style={{ color: "var(--ink)" }}>{p.role}</span>
+          {/* The square blinks, the words carry the meaning */}
           <span className="lbl" style={{ color: "var(--ink)" }}>
-            <span className="hero__live" /> Available
+            <span className="hero__live" aria-hidden="true" />Available for work
           </span>
           <span className="lbl">{p.location}</span>
           <span className="lbl">MSc Business Analytics · 2026</span>
-          <span className="lbl hero__strip-t">{timeStr} {zone}</span>
+          <time
+            className="lbl hero__strip-t"
+            dateTime={time.toISOString()}
+            aria-label={`Local time in Nottingham: ${timeStr} ${zone}`}
+          >
+            {timeStr} {zone}
+          </time>
         </div>
 
         {/* Nameplate. Mono at display size is conventionally wrong — the even
@@ -130,13 +151,12 @@ export function Hero({ onOpenProject }) {
         .hero__strip {
           display: flex;
           align-items: center;
-          gap: 26px;
+          gap: 10px 26px;
           flex-wrap: wrap;
           padding-bottom: 14px;
           border-bottom: 1px solid var(--rule-soft);
           margin-bottom: 30px;
-          opacity: 0;
-          animation: fadeIn 700ms ease 120ms forwards;
+          animation: fadeIn 600ms ease both;
         }
 
         .hero__strip-t { margin-left: auto; }
@@ -150,29 +170,39 @@ export function Hero({ onOpenProject }) {
           animation: blip 2.4s steps(1, end) infinite;
         }
 
+        /* The name fades as one plate. Fading each line on its own let the
+           first line's descenders cross the second line's caps at half
+           opacity, a darker seam mid-animation, and read as two pieces. */
         .hero__name {
           margin: 0;
           font-size: var(--t-display);
           display: grid;
+          animation: plate-in 700ms ease-out both;
         }
 
         /* The nameplate calibrates in: the variable width axis settles from
-           condensed to its resting width, the way a gauge swings to true. */
+           condensed to its resting width, the way a gauge swings to true.
+           It starts legible (thin, condensed, partly lit) so the name is
+           readable from the first frame and counts as painted at once. */
         .hero__line {
           display: block;
-          font-variation-settings: "wdth" 75, "wght" 700;
-          opacity: 0;
-          animation: calibrate 1100ms cubic-bezier(.2,.75,.2,1) forwards;
-          animation-delay: calc(180ms + var(--i) * 130ms);
+          font-variation-settings: "wdth" 87, "wght" 700;
+          animation: calibrate 1000ms cubic-bezier(.2,.75,.2,1) both;
+          animation-delay: calc(var(--i) * 110ms);
           white-space: nowrap;
         }
 
-        @keyframes calibrate {
-          from { font-variation-settings: "wdth" 75, "wght" 300; opacity: 0; letter-spacing: 0.06em; }
-          to   { font-variation-settings: "wdth" 87, "wght" 700; opacity: 1; letter-spacing: -0.015em; }
+        @keyframes plate-in {
+          from { opacity: 0.35; }
+          to   { opacity: 1; }
         }
 
-        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes calibrate {
+          from { font-variation-settings: "wdth" 75, "wght" 300; letter-spacing: 0.06em; }
+          to   { font-variation-settings: "wdth" 87, "wght" 700; letter-spacing: -0.015em; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } }
 
         @keyframes blip {
           0%, 55% { opacity: 1; }
@@ -314,9 +344,8 @@ export function Hero({ onOpenProject }) {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .hero__strip { opacity: 1; animation: none; }
+          .hero__strip, .hero__name { animation: none; }
           .hero__line {
-            opacity: 1;
             animation: none;
             font-variation-settings: "wdth" 87, "wght" 700;
           }

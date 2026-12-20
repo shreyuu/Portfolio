@@ -157,7 +157,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
         style={{ opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none" }}
       />
 
-      <aside
+      <div
         ref={ref}
         role="dialog"
         aria-modal="true"
@@ -181,8 +181,8 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
                   <span className="pdx__status">{view.status}</span>
                 )}
               </span>
-              <button onClick={onClose} className="lbl pdx__close" aria-label="Close">
-                Close ✕
+              <button type="button" onClick={onClose} className="lbl pdx__close" aria-label="Close">
+                Close <Cross size={11} />
               </button>
             </div>
 
@@ -218,11 +218,11 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
 
               <div className="pdx__actions">
                 <a href={view.href} target="_blank" rel="noreferrer" className="stamp stamp--solid">
-                  <span>Source</span><ArrowUpRight size={12} />
+                  <span>Source</span><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={12} />
                 </a>
                 {view.caseStudy && (
                   <a href={view.caseStudy} target="_blank" rel="noreferrer" className="stamp">
-                    <span>Case study</span><ArrowUpRight size={12} />
+                    <span>Case study</span><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={12} />
                   </a>
                 )}
                 <button type="button" onClick={copyLink} className="stamp">
@@ -247,7 +247,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
             </div>
           </>
         )}
-      </aside>
+      </div>
 
       <style>{`
         .pdx-backdrop {
@@ -256,21 +256,30 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           backdrop-filter: blur(5px);
           -webkit-backdrop-filter: blur(5px);
           transition: opacity 260ms ease;
-          z-index: 1200;
+          z-index: var(--z-drawer);
           cursor: pointer;
         }
 
+        /* 100%, not 100vw: on a desktop with classic scrollbars 100vw is
+           wider than the viewport and the panel's right edge is cut off */
         .pdx {
           position: fixed;
           top: 0; right: 0; bottom: 0;
-          width: min(660px, 100vw);
+          width: min(660px, 100%);
           background: var(--bg);
           border-left: 1px solid var(--ink);
-          transition: transform 340ms var(--ease);
-          z-index: 1201;
+          box-shadow: var(--elev-edge);
+          transition: transform 340ms var(--ease), box-shadow 340ms ease;
+          z-index: calc(var(--z-drawer) + 1);
           overflow-y: auto;
+          overscroll-behavior: contain;
         }
 
+        /* Parked off-screen it would still cast its shadow into the page */
+        .pdx[aria-hidden="true"] { box-shadow: none; }
+
+        /* Solid, not frosted: the bar sticks while the drawer scrolls, and a
+           blur under it would repaint on every scrolled frame */
         .pdx__bar {
           display: flex;
           align-items: center;
@@ -279,9 +288,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           padding: 18px 30px;
           position: sticky;
           top: 0;
-          background: color-mix(in oklab, var(--bg) 92%, transparent);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
+          background: var(--bg);
           border-bottom: 1px solid var(--rule-soft);
           z-index: 1;
         }
@@ -302,20 +309,34 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           letter-spacing: 0.14em;
         }
 
-        .pdx__close { color: var(--ink); transition: color .2s ease; }
-        .pdx__close:hover { color: var(--accent); }
+        .pdx__close {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--s-2);
+          min-height: 32px;
+          color: var(--ink);
+          transition: color var(--dur-2) ease;
+        }
 
-        .pdx__body { padding: 34px 30px 64px; }
+        @media (hover: hover) and (pointer: fine) {
+          .pdx__close:hover { color: var(--accent); }
+        }
 
+        .pdx__body { padding: 34px 30px calc(64px + env(safe-area-inset-bottom)); }
+
+        /* Long titles wrap onto several lines here, so the nameplate's 0.92
+           leading would let descenders touch the line below */
         .pdx__title {
           margin: 0 0 18px;
           font-size: clamp(28px, 4vw, 44px);
           font-variation-settings: "wdth" 82, "wght" 700;
+          line-height: 1.04;
+          overflow-wrap: anywhere;
         }
 
         .pdx__blurb {
           margin: 0 0 30px;
-          font-size: 16.5px;
+          font-size: 17px;
           line-height: 1.65;
           color: var(--ink-soft);
           max-width: 58ch;
@@ -339,7 +360,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           display: flex;
           gap: 12px;
           align-items: baseline;
-          font-size: 14.5px;
+          font-size: var(--t-body-s);
           line-height: 1.55;
           color: var(--ink);
         }
@@ -348,6 +369,12 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           width: 6px; height: 6px;
           flex: none;
           transform: translateY(-1px);
+        }
+
+        /* Hanging bullets: with gutter to spare, the markers sit outside the
+           text column so each item's first letter lines up with the blurb */
+        @media (min-width: 720px) {
+          .pdx__list li { margin-left: -18px; }
         }
 
         .pdx__tags {
@@ -439,6 +466,19 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
     return ["All", ...seen];
   }, [projects]);
 
+  const countFor = (c) => (c === "All" ? projects.length : projects.filter((p) => p.domain === c).length);
+
+  // The pressed button shows the choice; the result count is spoken, so a
+  // screen-reader user hears what the table now holds without hunting for it.
+  const pickChannel = (c) => {
+    setFilter({ type: "channel", value: c });
+    const n = countFor(c);
+    announce(c === "All" ? `Showing all ${n} projects` : `Showing ${n} ${c} project${n === 1 ? "" : "s"}`);
+  };
+
+  // Remounting the list on a filter change replays its short fade, which is
+  // the cue that the rows below were swapped
+  const listKey = `${filter.type}:${filter.value}`;
 
   return (
     <section id="projects" data-screen-label="Work" className="work">
@@ -456,16 +496,15 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           {channels.map((c) => (
             <button
               key={c}
-              onClick={() => setFilter({ type: "channel", value: c })}
+              type="button"
+              onClick={() => pickChannel(c)}
               aria-pressed={isOn(c)}
               className={`chan-btn ${isOn(c) ? "on" : ""}`}
               style={c === "All" ? undefined : { "--tone": tone(c) }}
             >
-              {c !== "All" && <span className="chan-btn__dot" />}
+              {c !== "All" && <span className="chan-btn__dot" aria-hidden="true" />}
               {c}
-              <span className="chan-btn__n">
-                {c === "All" ? projects.length : projects.filter((p) => p.domain === c).length}
-              </span>
+              <span className="chan-btn__n">{countFor(c)}</span>
             </button>
           ))}
 
@@ -500,7 +539,7 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           <span />
         </div>
 
-        <ul className="work__rows">
+        <ul className="work__rows" key={listKey}>
           {rows.map((p) => (
             <li key={p.n}>
               {/* Named by its own content (number, title, channel, note); the
@@ -549,7 +588,8 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           display: inline-flex;
           align-items: center;
           gap: 7px;
-          padding: 8px 11px;
+          min-height: 34px;
+          padding: 0 11px;
           border: 1px solid var(--rule-soft);
           font-family: var(--mono);
           font-variation-settings: "wdth" 85, "wght" 500;
@@ -577,14 +617,26 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           .chan-btn:hover { color: var(--ink); border-color: var(--ink); }
         }
 
+        /* Selected: filled solid, a change of shape as well as colour */
         .chan-btn.on {
           color: var(--bg);
           background: var(--ink);
           border-color: var(--ink);
         }
 
+        .chan-btn:active { border-color: var(--ink); }
+
         /* Rows */
-        .work__rows { list-style: none; margin: 0; padding: 0; }
+        .work__rows {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          animation: rows-in 240ms var(--ease) both;
+        }
+
+        @keyframes rows-in {
+          from { opacity: 0; transform: translateY(4px); }
+        }
 
         /* Each row is its own grid, so the stack column is a fixed width that
            fits the widest three 11px tags plus the +n count (316px). */
@@ -665,10 +717,13 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
         }
 
         .row__title {
+          min-width: 0;
           font-family: var(--mono);
           font-variation-settings: "wdth" 85, "wght" 600;
           font-size: 15px;
+          line-height: 1.4;
           letter-spacing: -0.02em;
+          overflow-wrap: anywhere;
           transition: color .2s ease;
         }
 
@@ -687,7 +742,7 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
         .row__dot { width: 6px; height: 6px; background: var(--tone); flex: none; }
 
         .row__note {
-          font-size: 13px;
+          font-size: var(--t-small);
           line-height: 1.45;
           color: var(--ink-soft);
           overflow: hidden;
@@ -717,7 +772,7 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           padding: 40px 4px;
           color: var(--ink-mute);
           font-family: var(--mono);
-          font-size: 13px;
+          font-size: var(--t-caption);
         }
 
         /* Below the table breakpoint the row folds onto two lines. Placement is
