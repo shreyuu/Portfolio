@@ -85,7 +85,9 @@ export function ExperienceSection() {
                     <details className="entry__mods">
                       <summary className="lbl">
                         {e.notes.length} modules
-                        <span className="entry__chev">›</span>
+                        <svg className="entry__chev" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M9 5L16 12L9 19" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+                        </svg>
                       </summary>
                       <ul>
                         {e.notes.map((n, j) => (
@@ -165,22 +167,25 @@ export function ExperienceSection() {
           line-height: 1.25;
           letter-spacing: -0.025em;
           color: var(--ink);
+          overflow-wrap: anywhere;
         }
 
         .entry__org {
           font-family: var(--mono);
           font-variation-settings: "wdth" 86, "wght" 500;
           font-size: var(--t-caption);
-          letter-spacing: 0.04em;
+          line-height: 1.45;
+          letter-spacing: 0.02em;
           color: var(--accent);
           margin-bottom: 12px;
         }
 
         .entry__blurb {
           margin: 0 0 14px;
-          font-size: 14px;
+          font-size: var(--t-body-s);
           line-height: 1.6;
           color: var(--ink-soft);
+          max-width: 62ch;
         }
 
         .entry__out {
@@ -195,9 +200,16 @@ export function ExperienceSection() {
           display: flex;
           gap: 11px;
           align-items: baseline;
-          font-size: 13.5px;
+          font-size: var(--t-small);
           line-height: 1.5;
           color: var(--ink);
+        }
+
+        /* Hanging markers where the gutter allows: the outcome text lines up
+           with the blurb above it instead of sitting 17px in */
+        @media (min-width: 720px) {
+          .entry__out li { margin-left: -17px; }       /* 6px marker + 11px gap */
+          .entry__mods ul li { margin-left: -15px; }   /* 5px marker + 10px gap */
         }
 
         .entry__marker {
@@ -218,37 +230,57 @@ export function ExperienceSection() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 7px 10px;
+          min-height: 32px;
+          padding: 0 10px;
           border: 1px solid var(--rule-soft);
           color: var(--ink-mute);
-          transition: color .2s ease, border-color .2s ease;
+          transition: color var(--dur-2) ease, border-color var(--dur-2) ease;
         }
 
         .entry__mods summary::-webkit-details-marker { display: none; }
-        .entry__mods summary:hover { color: var(--ink); border-color: var(--ink); }
+
+        @media (hover: hover) and (pointer: fine) {
+          .entry__mods summary:hover { color: var(--ink); border-color: var(--ink); }
+        }
+
+        .entry__mods[open] summary { color: var(--ink); }
 
         .entry__chev {
-          display: inline-block;
+          flex: none;
           transition: transform .22s var(--ease);
-          font-size: 13px;
-          line-height: 1;
         }
 
         .entry__mods[open] .entry__chev { transform: rotate(90deg); }
 
+        /* The list grows open instead of snapping, where the browser can
+           animate to an auto height (Chrome 131+); elsewhere it opens at
+           once. Either way nothing below jumps mid-read. */
+        .entry__mods { interpolate-size: allow-keywords; }
+
+        .entry__mods::details-content {
+          block-size: 0;
+          /* Clip only the height being animated: the hanging markers sit
+             outside the box on the x axis and must stay visible */
+          overflow-x: visible;
+          overflow-y: clip;
+          transition: block-size 280ms var(--ease), content-visibility 280ms allow-discrete;
+        }
+
+        .entry__mods[open]::details-content { block-size: auto; }
+
         .entry__mods ul {
           list-style: none;
-          margin: 14px 0 0;
-          padding: 0;
+          margin: 0;
+          padding: 14px 0 2px;
           display: grid;
-          gap: 6px;
+          gap: 7px;
         }
 
         .entry__mods ul li {
           display: flex;
           gap: 10px;
           align-items: baseline;
-          font-size: 12.5px;
+          font-size: var(--t-caption);
           line-height: 1.5;
           color: var(--ink-soft);
         }

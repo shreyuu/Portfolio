@@ -8,12 +8,42 @@ import { announce } from "../lib/announce.js";
 
 const COPY_RESET_MS = 1800;
 
-const COPY_LABEL = { idle: "Copy", copied: "✓", failed: "Retry" };
+// Words, not a tick: the state reads the same to everyone. The address in the
+// button never changes, so the button keeps its width while the hint flips.
+const COPY_LABEL = { idle: "Copy", copied: "Copied", failed: "Failed" };
+
+// Availability as a config file. Mirrors the lede above it: graduate and
+// junior roles in data science, ML and Python engineering, UK-wide.
+const AVAILABLE_FOR = [
+  ["roles", null],
+  [null, "data_scientist"],
+  [null, "ml_engineer"],
+  [null, "python_engineer"],
+  ["level", "graduate | junior"],
+  ["start_date", "immediate"],
+  ["location", null],
+  [null, "anywhere_in_uk"],
+  [null, "hybrid"],
+  [null, "remote"],
+  ["response_time", "~24h"],
+];
+
+// A break opportunity before the @, so on a narrow phone the address wraps
+// as "name / @domain" instead of pushing the button off-screen
+function EmailText({ email }) {
+  const at = email.indexOf("@");
+  if (at < 1) return email;
+  return <>{email.slice(0, at)}<wbr />{email.slice(at)}</>;
+}
 
 export function Contact() {
   const p = PORTFOLIO;
-  // idle → copied | failed → idle. A refused clipboard is reported, not swallowed.
+  // idle → copied | failed. A refused clipboard is reported, not swallowed:
+  // a failure stays on screen with the address as plain, selectable text.
   const [copyState, setCopyState] = React.useState("idle");
+  const resetRef = React.useRef(0);
+
+  React.useEffect(() => () => window.clearTimeout(resetRef.current), []);
 
   const copyEmail = async () => {
     const ok = await copyText(p.email);
@@ -21,7 +51,8 @@ export function Contact() {
     announce(ok
       ? "Email address copied"
       : `Couldn't copy the address. Use Write email, or it is ${p.email}.`);
-    window.setTimeout(() => setCopyState("idle"), COPY_RESET_MS);
+    window.clearTimeout(resetRef.current);
+    if (ok) resetRef.current = window.setTimeout(() => setCopyState("idle"), COPY_RESET_MS);
   };
 
   return (
@@ -53,15 +84,28 @@ export function Contact() {
 
               {/* Copy for the desk, mailto for the phone in your hand */}
               <div className="out__actions">
-                <button onClick={copyEmail} className="stamp stamp--solid out__mail">
-                  <span>{copyState === "copied" ? "Copied to clipboard" : p.email}</span>
-                  <span className="out__mail-hint">{COPY_LABEL[copyState]}</span>
+                {/* Named outright: the <wbr> reads as a space in the computed name */}
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="stamp stamp--solid out__mail"
+                  aria-label={`${p.email} ${COPY_LABEL[copyState]}`}
+                >
+                  <span className="out__mail-addr"><EmailText email={p.email} /></span>
+                  <span className="out__mail-hint" data-state={copyState}>{COPY_LABEL[copyState]}</span>
                 </button>
                 <a href={`mailto:${p.email}`} className="stamp out__write">
                   <span>Write email</span>
                   <ArrowUpRight size={12} />
                 </a>
               </div>
+
+              {copyState === "failed" && (
+                <p className="out__fallback">
+                  Your browser blocked the clipboard. Select the address and copy it:{" "}
+                  <span className="out__addr">{p.email}</span>
+                </p>
+              )}
 
               <dl className="out__spec">
                 {[
@@ -81,7 +125,10 @@ export function Contact() {
                           download={x.download || undefined}
                           className="u-link"
                         >
-                          {x.val} {x.download ? <Download size={10} /> : <ArrowUpRight size={10} />}
+                          {x.val}
+                          {x.download
+                            ? <><span className="sr-only"> (PDF)</span><Download size={10} /></>
+                            : <><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={10} /></>}
                         </a>
                       ) : (
                         <span>{x.val}</span>
@@ -100,18 +147,18 @@ export function Contact() {
               <div className="out__yml-bar">
                 <span className="lbl">available_for.yml</span>
               </div>
-              <pre className="out__yml-body">
-{`roles:
-  - full_stack_engineer
-  - ai_engineer
-  - applied_ml
-start_date: immediate
-location:
-  - nottingham_uk
-  - remote
-  - open_to_relocation
-response_time: ~24h`}
-              </pre>
+              {/* Keys in ink, values in the softer ink, list dashes in the
+                  accent: the same three-level contrast an editor gives YAML */}
+              <pre className="out__yml-body"><code>
+                {AVAILABLE_FOR.map(([key, val], i) => (
+                  <React.Fragment key={i}>
+                    {key
+                      ? <><span className="yml-k">{key}</span><span className="yml-p">:</span>{val && <> <span className="yml-v">{val}</span></>}</>
+                      : <>  <span className="yml-p">-</span> <span className="yml-v">{val}</span></>}
+                    {i < AVAILABLE_FOR.length - 1 && "\n"}
+                  </React.Fragment>
+                ))}
+              </code></pre>
             </div>
           </Reveal>
         </div>
@@ -157,20 +204,52 @@ response_time: ~24h`}
           gap: 10px;
         }
 
+        /* Both actions share the stamp's 48px height; the address may wrap
+           at its <wbr> on a phone, never overflow */
         .out__mail {
+          max-width: 100%;
           font-size: 12px;
           letter-spacing: 0.04em;
           text-transform: none;
-          padding: 17px 22px;
         }
 
+        .out__mail-addr { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+
+        /* Exactly six monospace characters wide (plus tracking, rule and
+           padding), the longest of Copy, Copied and Failed, so the button
+           keeps its width when the hint flips */
         .out__mail-hint {
+          flex: none;
+          min-width: calc(6ch + 6 * 0.16em + 13px);
           font-size: var(--t-micro);
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          opacity: 0.7;
+          opacity: 0.75;
           padding-left: 12px;
           border-left: 1px solid currentColor;
+        }
+
+        .out__mail-hint[data-state="copied"],
+        .out__mail-hint[data-state="failed"] { opacity: 1; }
+
+        .out__fallback {
+          margin: var(--s-3) 0 0;
+          max-width: 48ch;
+          font-size: var(--t-small);
+          line-height: 1.55;
+          color: var(--ink-soft);
+        }
+
+        .out__addr {
+          font-family: var(--mono);
+          font-size: 13px;
+          color: var(--ink);
+          padding: 0.1em 0.3em;
+          background: var(--bg-sunk);
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+          user-select: all;
+          overflow-wrap: anywhere;
         }
 
         .out__spec {
@@ -189,7 +268,7 @@ response_time: ~24h`}
         }
 
         .out__spec dt { margin: 0; }
-        .out__spec dd { margin: 0; font-size: 14px; }
+        .out__spec dd { margin: 0; font-size: var(--t-small); min-width: 0; overflow-wrap: anywhere; }
 
         /* YAML plate */
         .out__yml {
@@ -211,11 +290,15 @@ response_time: ~24h`}
           padding: 18px 16px 20px;
           font-family: var(--mono);
           font-variation-settings: "wdth" 88, "wght" 400;
-          font-size: 11.5px;
-          line-height: 1.85;
+          font-size: var(--t-caption);
+          line-height: 1.8;
           color: var(--ink-soft);
           overflow-x: auto;
         }
+
+        .yml-k { color: var(--ink); }
+        .yml-p { color: var(--accent); }
+        .yml-v { color: var(--ink-soft); }
 
         .out__foot {
           margin-top: 88px;
@@ -229,11 +312,13 @@ response_time: ~24h`}
         }
 
         @media (max-width: 900px) {
-          .out__grid { grid-template-columns: 1fr; gap: 34px; }
+          /* minmax(0, …): a bare 1fr track can't shrink below its longest
+             word, which let the email address push the page sideways */
+          .out__grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
         }
 
         @media (max-width: 520px) {
-          .out__mail { width: 100%; justify-content: space-between; }
+          .out__mail { width: 100%; justify-content: space-between; padding: 0 var(--s-4); }
           .out__write { width: 100%; justify-content: space-between; }
         }
       `}</style>

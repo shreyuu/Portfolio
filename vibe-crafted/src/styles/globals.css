@@ -43,6 +43,9 @@
 }
 
 :root {
+  /* Native scrollbars, form controls and the canvas follow the theme */
+  color-scheme: light;
+
   /* Ground — cool graph paper, not cream. Blue-tinted like plot furniture. */
   --bg:        #e9eef4;
   --bg-raised: #f2f5f9;
@@ -77,39 +80,91 @@
   --ch-app:     #2e3163;
   --ch-systems: #b34410;
 
-  /* Type ramp — anchored to a 16px base, tightened at the top for mono */
+  /* Type ramp — anchored to a 16px base, tightened at the top for mono.
+     Sans reading text never drops below --t-caption (13px); only the mono
+     instrument voice goes down to 11px, where its wide x-height keeps it
+     legible. */
   --t-display: clamp(50px, 12.5vw, 168px);
   --t-h1:      clamp(34px, 5.2vw, 66px);
   --t-h2:      clamp(26px, 3.2vw, 44px);
   --t-h3:      clamp(20px, 2.2vw, 28px);
   --t-h4:      clamp(17px, 1.5vw, 20px);
   --t-body:    16px;
-  --t-small:   14px;
-  --t-caption: 12px;
+  --t-body-s:  15px;   /* secondary prose: role blurbs, drawer lists */
+  --t-small:   14px;   /* notes, list items, spec values */
+  --t-caption: 13px;   /* sources, hints, module lists */
   --t-label:   11px;
   --t-micro:   11px;   /* floor for tags, counts, chips and kbd hints */
 
   /* Two families. Mono carries both extremes of the scale: the 168px
-     nameplate and the 10.5px instrument label. */
+     nameplate and the 11px instrument label. Martian Mono's zero is
+     slashed by default, so every mono figure is already unambiguous. */
   --display: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --sans:    "Instrument Sans", ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono:    "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* Spacing — a 4px base. New components step through these instead of
+     inventing a value (see DESIGN_SYSTEM.md). */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-14: 56px;
+  --s-16: 64px;
+
   --section-pad: 120px;
   --section-end: 64px;
   --spine-w: 78px;
+  --wrap-max: 1360px;
+  --gutter: clamp(20px, 4vw, 44px);
+  --nav-h: 62px;          /* the fixed bar; anchors and focus scroll clear it */
 
+  /* Controls share two heights so neighbouring actions line up */
+  --control-h: 48px;      /* stamps: CTAs, contact, drawer actions */
+  --control-h-sm: 38px;   /* the nav bar's controls */
+
+  --focus-w: 2px;
+  --focus-offset: 3px;
+
+  /* Motion — durations by job, one house curve */
+  --dur-1: 120ms;   /* list highlight, palette rows */
+  --dur-2: 200ms;   /* hover colour */
+  --dur-3: 320ms;   /* fills, drawer, nav bar */
+  --dur-4: 720ms;   /* reveals */
   --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Stacking — every fixed layer, lowest first */
+  --z-spine: 700;
+  --z-nav: 800;
+  --z-progress: 900;
+  --z-cmdk: 1100;
+  --z-drawer: 1200;
+  --z-skip: 2000;
+
+  /* Elevation. Only surfaces that float over the page cast a shadow (the
+     palette and the drawer); everything printed on the ground stays flat
+     and hairline-ruled. Tinted from the ground's own navy, never black. */
+  --elev-overlay:
+    0 1px 2px rgb(24 38 61 / 0.10),
+    0 12px 28px -10px rgb(24 38 61 / 0.22),
+    0 36px 72px -28px rgb(24 38 61 / 0.28);
+  --elev-edge: -20px 0 48px -24px rgb(24 38 61 / 0.32);
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --bg:        #0a0f16;
   --bg-raised: #111925;
   --bg-sunk:   #060a0f;
 
   --ink:       #e4ecf6;
   --ink-soft:  #97a9c0;
-  --ink-mute:  #70839b;   /* 4.97:1 on --bg */
+  --ink-mute:  #788ba3;   /* 5.51:1 on --bg, 5.06:1 on --bg-raised */
 
   --rule:      #e4ecf6;
   --rule-soft: rgba(228, 236, 246, 0.16);
@@ -131,18 +186,21 @@ html[data-theme="dark"] {
   --ch-llm:     #ff5c8a;
   --ch-app:     #7b82dd;
   --ch-systems: #ff8a4c;
+
+  /* On a near-black ground a tinted shadow vanishes; depth comes from the
+     hairline border, and the shadow only darkens what sits behind. */
+  --elev-overlay:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 16px 36px -12px rgb(0 0 0 / 0.6),
+    0 40px 80px -30px rgb(0 0 0 / 0.7);
+  --elev-edge: -20px 0 48px -24px rgb(0 0 0 / 0.7);
 }
 
-/* Colour-only cross-fade on theme change — never layout */
-html.theme-transition,
-html.theme-transition * {
-  transition:
-    background-color 300ms ease,
-    color            300ms ease,
-    border-color     300ms ease,
-    fill             300ms ease,
-    stroke           300ms ease !important;
-  transition-delay: 0s !important;
+/* Theme change: the whole page cross-fades as one snapshot (app.jsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: ease;
 }
 
 @media (max-width: 720px) {
@@ -162,16 +220,26 @@ html, body {
   color: var(--ink);
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Anchor jumps and keyboard focus land clear of the fixed nav bar
+     (WCAG 2.4.11, focus not obscured) */
+  scroll-padding-top: calc(var(--nav-h) + var(--s-4));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
+/* No overflow-x: hidden here. Each component keeps itself inside the
+   viewport (min-width: 0 on grid tracks, wrap points in long strings), so a
+   new overflow shows up in QA instead of being clipped out of sight. */
 body {
   font-family: var(--sans);
   font-size: var(--t-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
 }
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
@@ -180,6 +248,21 @@ a { color: inherit; }
 
 /* Keeps a lone word off the last line of a paragraph */
 p { text-wrap: pretty; }
+
+/* Headings break into even lines instead of leaving one word behind */
+h1, h2, h3 { text-wrap: balance; }
+
+/* Prose avoids a one-word last line where the browser can (Chrome, Safari) */
+p, li, dd { text-wrap: pretty; }
+
+/* Optical margin: an opening quote or bracket hangs outside the measure so
+   the first letter lines up with the text around it. Safari only today;
+   elsewhere it is a no-op. */
+p, li, dd, blockquote { hanging-punctuation: first allow-end last; }
+
+/* Figures in the mono voice stay distinguishable and fixed-width even when
+   a fallback mono (SF Mono, Menlo) renders them */
+pre, code, kbd, .mono { font-variant-numeric: tabular-nums slashed-zero; }
 
 button {
   font: inherit;
@@ -190,9 +273,12 @@ button {
   padding: 0;
 }
 
+/* One ring for every control, in both themes: the accent clears 3:1 against
+   every ground it can sit on. Components that fill their own box (rack
+   readouts, palette input) inset it instead of dropping it. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 
 /* ==========================================================================
@@ -212,8 +298,13 @@ body::before {
     linear-gradient(to right,  var(--grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 25%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 25%, transparent 78%);
+  /* Eased falloff: the stops follow an ease-out curve instead of a straight
+     ramp, so the grid fades without the visible ring a linear mask leaves */
+  --grid-fade: radial-gradient(ellipse 120% 90% at 50% 0%,
+    #000 25%, rgb(0 0 0 / 0.82) 41%, rgb(0 0 0 / 0.58) 53%,
+    rgb(0 0 0 / 0.32) 63%, rgb(0 0 0 / 0.12) 71%, transparent 78%);
+  mask-image: var(--grid-fade);
+  -webkit-mask-image: var(--grid-fade);
 }
 
 /* ==========================================================================
@@ -250,9 +341,9 @@ body::before {
    ========================================================================== */
 
 .wrap {
-  max-width: 1360px;
+  max-width: var(--wrap-max);
   margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 44px);
+  padding: 0 var(--gutter);
   position: relative;
   z-index: 1;
 }
@@ -335,8 +426,9 @@ body::before {
 .stamp {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 15px 20px;
+  gap: var(--s-3);
+  min-height: var(--control-h);
+  padding: 0 var(--s-5);
   border: 1px solid var(--rule-soft);
   background: transparent;
   color: var(--ink);
@@ -371,6 +463,12 @@ body::before {
 
 .stamp--solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .stamp--solid::before { background: var(--accent); }
+
+/* The nav bar's size: same voice, the bar's shorter control height */
+.stamp--sm { min-height: var(--control-h-sm); padding: 0 13px; }
+
+/* Press feedback on touch too, where the hover fill never runs */
+.stamp:active { border-color: var(--ink); }
 
 /* Hover only where a pointer can actually hover — on touch a tap would leave
    the fill stuck on after the finger lifts. */
@@ -450,23 +548,32 @@ body::before {
    each section as a labelled event with its real count.
    ========================================================================== */
 
+/* No backdrop blur: the content column already clears the spine, so there
+   is nothing behind it to soften, and a fixed blur repaints on every
+   scrolled frame. */
 .spine {
   position: fixed;
   top: 0;
-  left: 0;
   bottom: 0;
+  /* Hugs the content column: at the viewport edge up to --wrap-max, then
+     it travels inward with the column, so on an ultrawide the recorder
+     stays beside the work it charts instead of a screen-width away */
+  left: max(0px, calc((100% - var(--wrap-max)) / 2));
   width: var(--spine-w);
-  z-index: 700;
+  z-index: var(--z-spine);
   pointer-events: none;
   display: none;
   border-right: 1px solid var(--rule-hair);
   background: color-mix(in oklab, var(--bg) 70%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 @media (min-width: 1180px) {
   .spine { display: block; }
+}
+
+/* Off the viewport edge, the strip needs its own left rule */
+@media (min-width: 1361px) {
+  .spine { border-left: 1px solid var(--rule-hair); }
 }
 
 /* Height must be explicit. <canvas> is a replaced element, so an absolutely
@@ -557,16 +664,19 @@ body::before {
   position: fixed;
   top: 0; left: 0; right: 0;
   height: 2px;
-  z-index: 900;
+  z-index: var(--z-progress);
   background: transparent;
 }
 
 @media (min-width: 1180px) { .scroll-progress { display: none; } }
 
+/* Scaled, not resized: a transform runs on the compositor, a width change
+   relays out the bar on every scrolled frame */
 .scroll-progress__fill {
   height: 100%;
   background: var(--accent);
-  width: 0%;
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 /* ==========================================================================
@@ -624,10 +734,13 @@ html.js .mask.in > span { transform: none; }
    Skip link
    ========================================================================== */
 
+/* A focus target for the skip link, not a control: no ring round the page */
+#main:focus { outline: none; }
+
 .skip-link {
   position: fixed;
   top: 12px; left: 12px;
-  z-index: 2000;
+  z-index: var(--z-skip);
   padding: 12px 18px;
   background: var(--accent);
   color: var(--accent-ink);
@@ -670,6 +783,9 @@ html.js .mask.in > span { transform: none; }
   /* The drawer snaps, but still ends a transform transition so its content
      is released after closing */
   .pdx { transition-property: transform !important; transition-duration: 1ms !important; }
+
+  /* Lists swap and disclosures open without travelling */
+  .work__rows { animation: none !important; }
 }
 
 /* ==========================================================================
@@ -681,26 +797,30 @@ html.js .mask.in > span { transform: none; }
   background: color-mix(in oklab, var(--bg-sunk) 72%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  z-index: 1100;
+  z-index: var(--z-cmdk);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity var(--dur-2) ease;
 }
 
 .cmdk-backdrop.open { opacity: 1; pointer-events: auto; }
 
+/* Placed in small-viewport units, so the shell never moves when a mobile
+   browser's toolbars slide in or out */
 .cmdk-shell {
   position: fixed;
-  top: 16vh; left: 50%;
+  top: 16vh;
+  top: 16svh;
+  left: 50%;
   transform: translate(-50%, -6px);
-  width: min(600px, 92vw);
+  width: min(600px, calc(100% - 2 * var(--s-4)));
   background: var(--bg);
   border: 1px solid var(--ink);
-  box-shadow: 10px 10px 0 0 color-mix(in oklab, var(--accent) 22%, transparent);
-  z-index: 1101;
+  box-shadow: var(--elev-overlay);
+  z-index: calc(var(--z-cmdk) + 1);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease, transform 260ms var(--ease);
+  transition: opacity var(--dur-2) ease, transform 260ms var(--ease);
 }
 
 .cmdk-shell.open { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
@@ -710,13 +830,23 @@ html.js .mask.in > span { transform: none; }
   padding: 20px 22px;
   font-family: var(--mono);
   font-variation-settings: "wdth" 90, "wght" 500;
-  font-size: 16px;
+  font-size: 16px; /* 16px keeps iOS from zooming the page on focus */
   letter-spacing: -0.01em;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule-soft);
   color: var(--ink);
+  caret-color: var(--accent);
   outline: none;
+  border-radius: 0;
+  transition: border-color var(--dur-2) ease;
+}
+
+/* The field fills the shell edge to edge, so its focus mark is the rule
+   under it turning to the accent, two pixels thick */
+.cmdk-input:focus-visible {
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
 }
 
 .cmdk-input::placeholder { color: var(--ink-mute); }
@@ -724,19 +854,50 @@ html.js .mask.in > span { transform: none; }
 .cmdk-list {
   list-style: none; margin: 0; padding: 6px 0;
   max-height: 50vh;
+  max-height: 50dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cmdk-list:empty { display: none; }
+
+/* Phones: the palette moves to the top, and the list is short enough to
+   stay above an open keyboard */
+@media (max-width: 560px) {
+  .cmdk-shell { top: calc(var(--s-3) + env(safe-area-inset-top)); }
+  .cmdk-list { max-height: 38vh; max-height: 38svh; }
+}
+
+/* The matched part of a result, lit like a selection on the trace */
+.cmdk-item mark {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  color: inherit;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* On the lit row a tint would sink the text below 4.5:1; an underline
+   marks the match by shape instead */
+.cmdk-item[aria-selected="true"] mark,
+.cmdk-item:hover mark {
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .cmdk-item {
   display: grid;
-  grid-template-columns: 34px 1fr auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 11px 22px;
   cursor: pointer;
   font-size: var(--t-small);
   color: var(--ink);
-  transition: background 120ms ease, color 120ms ease;
+  transition: background var(--dur-1) ease, color var(--dur-1) ease;
 }
 
 .cmdk-item .cmdk-icon,
@@ -760,9 +921,37 @@ html.js .mask.in > span { transform: none; }
 .cmdk-item:hover .cmdk-icon,
 .cmdk-item:hover .cmdk-kbd { color: var(--accent-ink); }
 
+.cmdk-label { min-width: 0; overflow-wrap: anywhere; }
+
 .cmdk-empty {
-  padding: 26px 22px;
+  margin: 0;
+  padding: 22px 22px 20px;
+  font-size: var(--t-small);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.cmdk-empty strong {
   font-family: var(--mono);
-  font-size: 13px;
+  font-variation-settings: "wdth" 88, "wght" 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cmdk-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 10px 22px;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--ink-mute);
 }
+
+.cmdk-foot__notice { color: var(--ink); }
+
+/* No keyboard in hand, no key legend */
+@media (hover: none) { .cmdk-foot__keys { display: none; } }

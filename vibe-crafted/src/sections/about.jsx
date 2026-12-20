@@ -40,7 +40,9 @@ export function About({ onShowStack }) {
                     className="lbl u-link"
                     style={{ color: "var(--ink)" }}
                   >
-                    {l.label} <ArrowUpRight size={10} />
+                    {l.label}
+                    {!l.href.startsWith("mailto") && <span className="sr-only"> (opens in a new tab)</span>}
+                    {" "}<ArrowUpRight size={10} />
                   </a>
                 ))}
               </div>
@@ -152,8 +154,10 @@ export function About({ onShowStack }) {
         .about__spec dd {
           margin: 0;
           text-wrap: balance;
-          font-size: 13.5px;
+          font-size: var(--t-small);
           line-height: 1.5;
+          min-width: 0;
+          overflow-wrap: anywhere;
           color: var(--ink);
         }
 

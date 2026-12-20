@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "vibe-crafted", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "vibe-crafted-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "vibe-crafted", "run", "preview", "--", "--port", "4173", "--strictPort"],
+      "port": 4173
     }
   ]
 }
