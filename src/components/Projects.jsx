@@ -13,21 +13,21 @@ const ProjectsSection = () => {
   const projects = useMemo(() => [
     {
       title: 'ZenSpend',
-      description: 'Privacy-first, AI-powered expense tracker (FastAPI, LangChain, React, PostgreSQL) running locally via Ollama.',
+      description: 'Prototype privacy-first expense logger (FastAPI, LangChain, React, PostgreSQL) on a local LLM (phi3:mini) via Ollama.',
       technologies: ['FastAPI', 'PostgreSQL', 'LangChain', 'pgvector', 'Ollama', 'React', 'Tailwind CSS'],
       link: 'https://github.com/shreyuu/ZenSpend',
       category: 'web',
     },
     {
       title: 'FENgine',
-      description: 'Chess OCR pipeline to convert a board image into FEN and PGN using CV and a CNN classifier.',
-      technologies: ['FastAPI', 'OpenCV', 'CNN', 'TensorFlow/PyTorch', 'Uvicorn', 'React', 'Tailwind CSS'],
+      description: 'Prototype chess OCR pipeline that turns a board photo into FEN, using OpenCV and a Keras classifier.',
+      technologies: ['FastAPI', 'OpenCV', 'Keras', 'TensorFlow', 'Uvicorn', 'React', 'Tailwind CSS'],
       link: 'https://github.com/shreyuu/FENgine',
       category: 'ml',
     },
     {
       title: 'Stock Market Analysis Platform',
-      description: 'Full‑stack platform with technical indicators, SVM price prediction, and FinBERT sentiment.',
+      description: 'Prototype (FinCast AI) with technical indicators, an SVR 7-day price forecast and FinBERT sentiment.',
       technologies: ['FastAPI', 'React', 'TypeScript', 'Pandas', 'NumPy', 'scikit-learn', 'FinBERT', 'Vite'],
       link: 'https://github.com/shreyuu/FinCastAI',
       category: 'ml',

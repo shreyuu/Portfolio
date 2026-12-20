@@ -88,7 +88,7 @@ export const PORTFOLIO = {
       skills: ["Python", "pandas", "scikit-learn"],
     },
     {
-      role: "ML with AI (Python) Trainee",
+      role: "Machine Learning with AI (Python) Trainee",
       id: "knowledge-solutions", // anchor: #exp-knowledge-solutions
       company: "Knowledge Solutions India",
       period: "Dec 2021 – Feb 2022",

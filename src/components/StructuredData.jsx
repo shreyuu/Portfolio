@@ -6,7 +6,7 @@ const StructuredData = () => {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: 'Shreyash Meshram',
-        jobTitle: 'Full Stack Developer',
+        jobTitle: 'Data Scientist and Python Engineer',
         url: 'https://shreyasesh-meshram.vercel.app',
         sameAs: [
             'https://github.com/shreyuu',
@@ -38,7 +38,7 @@ const StructuredData = () => {
         '@type': 'WebSite',
         url: 'https://shreyasesh-meshram.vercel.app',
         name: 'Shreyash Meshram Portfolio',
-        description: 'Full-stack developer and CS student portfolio',
+        description: 'Portfolio of a data scientist and Python engineer',
     };
 
     return (
