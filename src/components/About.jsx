@@ -24,10 +24,10 @@ const About = () => {
         className="mb-4 leading-relaxed"
         variants={fadeInUp}
       >
-        I&apos;m a <span className="text-purple-300 font-semibold">full-stack developer</span> and MSc Business Analytics student at the University of Nottingham.
-        I obsess over building <span className="text-purple-300 font-semibold">scalable systems</span> and
-        experimenting with <span className="text-purple-300 font-semibold">AI/ML solutions</span> that solve
-        real problems.
+        I&apos;m a <span className="text-purple-300 font-semibold">data scientist and Python engineer</span> with an MSc in Business Analytics (Merit) from the University of Nottingham.
+        I build <span className="text-purple-300 font-semibold">machine-learning systems</span> and
+        <span className="text-purple-300 font-semibold"> measure whether they work</span>: my dissertation tested whether
+        feature importance can warn of concept drift before accuracy drops.
       </motion.p>
       <motion.p
         className="mb-4 leading-relaxed"

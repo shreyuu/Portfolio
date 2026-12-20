@@ -43,9 +43,6 @@ const Skills = () => {
     {
       title: 'Cloud & Databases',
       skills: [
-        { name: 'AWS', url: 'https://aws.amazon.com/' },
-        { name: 'Google Cloud', url: 'https://cloud.google.com/' },
-        { name: 'Microsoft Azure', url: 'https://azure.microsoft.com/' },
         { name: 'Firebase', url: 'https://firebase.google.com/' },
         { name: 'PostgreSQL', url: 'https://www.postgresql.org/' },
         { name: 'MongoDB', url: 'https://www.mongodb.com/' },

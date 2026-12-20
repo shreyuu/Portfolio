@@ -104,30 +104,30 @@ function App() {
         <ErrorBoundary>
             <ToastProvider>
                 <Helmet>
-                    <title>Shreyash Meshram | Full Stack Developer Portfolio</title>
+                    <title>Shreyash Meshram | Data Scientist and Python Engineer</title>
                     <meta charSet="utf-8" />
                     <meta name="viewport" content="width=device-width, initial-scale=1" />
                     <meta
                         name="description"
-                        content="Full-stack developer and CS student passionate about building apps and exploring AI/ML projects. Skilled in React, Python, Django, FastAPI, and more."
+                        content="Data scientist and Python engineer in Nottingham. MSc Business Analytics (Merit), University of Nottingham. Drift-detection research and tested Python services."
                     />
                     <meta
                         name="keywords"
-                        content="Shreyash Meshram, Full Stack Developer, Web Developer, Python Developer, React Developer, Machine Learning, AI, Portfolio"
+                        content="Shreyash Meshram, Data Scientist, Python Engineer, Machine Learning, Concept Drift, Python, FastAPI, Django, Portfolio"
                     />
                     <link rel="canonical" href="https://shreyash-meshram.vercel.app" />
 
                     {/* Open Graph */}
                     <meta property="og:type" content="website" />
                     <meta property="og:url" content="https://shreyash-meshram.vercel.app" />
-                    <meta property="og:title" content="Shreyash Meshram | Full Stack Developer Portfolio" />
-                    <meta property="og:description" content="Full-stack developer passionate about building scalable apps and exploring AI/ML projects." />
+                    <meta property="og:title" content="Shreyash Meshram | Data Scientist and Python Engineer" />
+                    <meta property="og:description" content="Machine-learning systems, and the evidence that they work. MSc Business Analytics, University of Nottingham." />
                     <meta property="og:image" content="https://shreyash-meshram.vercel.app/icons/logo512.png" />
 
                     {/* Twitter Card */}
                     <meta name="twitter:card" content="summary_large_image" />
-                    <meta name="twitter:title" content="Shreyash Meshram | Full Stack Developer Portfolio" />
-                    <meta name="twitter:description" content="Full-stack developer passionate about building scalable apps and exploring AI/ML projects." />
+                    <meta name="twitter:title" content="Shreyash Meshram | Data Scientist and Python Engineer" />
+                    <meta name="twitter:description" content="Machine-learning systems, and the evidence that they work." />
                     <meta name="twitter:image" content="https://shreyash-meshram.vercel.app/icons/logo512.png" />
                 </Helmet>
 

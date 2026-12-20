@@ -10,22 +10,22 @@ const Experience = () => {
       role: 'Python Developer Intern',
       company: 'Arohi Softwares',
       period: 'Aug 2024 – Feb 2025 · 7mo',
-      description: 'Constructed responsive UIs with Python/Django and integrated REST APIs while managing databases. Executed full-stack development with cross-functional teams using Agile practices.',
-      skills: ['Python', 'Django', 'REST API', 'Database Management', 'UI/UX', 'Agile'],
+      description: 'Proposed moving the team from Flask to Django, then helped plan and run the migration by feature priority. Migrated high-priority features, built Django interfaces from UI/UX designs, integrated REST APIs and owned the PostgreSQL schema.',
+      skills: ['Python', 'Django', 'REST API', 'PostgreSQL', 'Flask'],
     },
     {
       role: 'Software Developer Intern',
       company: 'NerdTech',
       period: 'Mar 2024 – Apr 2024 · 2mo',
-      description: 'Developed client software solutions with focus on user-centric design and backend systems. Reduced runtime errors by 30% through debugging and testing.',
-      skills: ['Software Development', 'Debugging', 'Testing', 'Agile'],
+      description: 'Built the back end and database for a Django restaurant-management app for a small dine-in café (customers, table orders, reservations). Introduced an end-to-end test harness and fixed backlog bugs.',
+      skills: ['Python', 'Django', 'SQL', 'Testing'],
     },
     {
-      role: 'Machine Learning with AI Using Python Trainee',
+      role: 'Machine Learning with AI (Python) Trainee',
       company: 'Knowledge Solutions India',
       period: 'Dec 2021 – Feb 2022 · 3mo',
-      description: 'Collaborated on "Heart Disease Predictor" project and deployed ML pipeline using scikit-learn and Pandas, reducing inventory costs by 15%.',
-      skills: ['Python', 'Machine Learning', 'scikit-learn', 'Pandas', 'Model Deployment'],
+      description: 'Six-week machine-learning internship. Built a heart-disease predictor with scikit-learn and Pandas as part of a team.',
+      skills: ['Python', 'Machine Learning', 'scikit-learn', 'Pandas'],
     }
   ];
 

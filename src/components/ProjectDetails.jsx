@@ -20,7 +20,7 @@ const ProjectDetails = ({ project, onClose }) => {
                             "FastAPI backend with API-first architecture",
                             "PostgreSQL + pgvector for embeddings and memory",
                             "React frontend with Tailwind UI and visual breakdowns",
-                            "PWA-ready for mobile install",
+                            "SQL path for totals planned, not yet built",
                         ],
                         challenges: "Ensuring robust LLM parsing and maintaining privacy with fully local inference. Addressed via prompt design, schema validation (Pydantic), and fallback parsing."
                     };
@@ -34,15 +34,15 @@ const ProjectDetails = ({ project, onClose }) => {
                             "FEN and PGN generation with python-chess",
                             "Interactive review UI (grid overlay and corrections)"
                         ],
-                        challenges: "Handling real-world image variance (lighting, rotation, occlusions). Mitigated with augmentation and careful preprocessing."
+                        challenges: "Handling real-world image variance (lighting, rotation, occlusions) is still open: accuracy has not been measured yet, so the review UI lets the user correct any square."
                     };
                 case 'Stock Market Analysis Platform':
                     return {
-                        fullDescription: "A full-stack stock analysis app combining technical indicators, ML-based price prediction (SVM), and FinBERT sentiment, with a React + TypeScript dashboard.",
+                        fullDescription: "A full-stack stock analysis app combining technical indicators, an SVR 7-day price forecast, and FinBERT sentiment, with a React + TypeScript dashboard.",
                         features: [
                             "Real-time and historical price data visualization",
                             "Technical indicators: SMA, EMA, RSI, MACD, Bollinger Bands",
-                            "SVM-based predictive modeling",
+                            "SVR-based 7-day price forecast",
                             "FinBERT for financial sentiment analysis",
                             "FastAPI backend with typed endpoints"
                         ],
