@@ -3,6 +3,22 @@
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
 import { SectionHeader, Reveal, Chip } from "../components/primitives.jsx";
+import { useTimeline } from "../lib/timeline.js";
+
+// One log with its rail. The rail fills to the reading line as the page
+// scrolls, and each entry's node lights as the line crosses it. Decorative:
+// the dates and order already say where each entry sits.
+function Log({ children }) {
+  const logRef = React.useRef(null);
+  const fillRef = React.useRef(null);
+  useTimeline(logRef, fillRef);
+  return (
+    <div className="traj__log" ref={logRef}>
+      <span className="traj__rail" aria-hidden="true"><span className="traj__fill" ref={fillRef} /></span>
+      <ul className="traj__list">{children}</ul>
+    </div>
+  );
+}
 
 export function ExperienceSection() {
   const p = PORTFOLIO;
@@ -17,7 +33,7 @@ export function ExperienceSection() {
           title="Where the practice was built."
         />
 
-        <div className="traj__grid">
+        <div className="traj__grid" data-selectable>
           {/* Work log */}
           <Reveal>
             <div>
@@ -27,9 +43,9 @@ export function ExperienceSection() {
                 <span className="lbl">{p.experience.length} roles</span>
               </div>
 
-              <ul className="traj__list">
+              <Log>
                 {p.experience.map((e) => (
-                  <li className="entry" id={`exp-${e.id}`} key={e.id}>
+                  <li className="entry" id={`exp-${e.id}`} key={e.id} data-step="upcoming">
                     <div className="entry__meta">
                       <span className="lbl">{e.period}</span>
                       <span className="lbl entry__dur">{e.duration}</span>
@@ -55,7 +71,7 @@ export function ExperienceSection() {
                     </div>
                   </li>
                 ))}
-              </ul>
+              </Log>
             </div>
           </Reveal>
 
@@ -68,9 +84,9 @@ export function ExperienceSection() {
                 <span className="lbl">{p.education.length} programmes</span>
               </div>
 
-              <ul className="traj__list">
+              <Log>
                 {p.education.map((e, i) => (
-                  <li className="entry" id={e.id ? `edu-${e.id}` : undefined} key={i}>
+                  <li className="entry" id={e.id ? `edu-${e.id}` : undefined} key={i} data-step="upcoming">
                     <div className="entry__meta">
                       <span className="lbl">{e.period}</span>
                       <span className="lbl entry__dur">{e.place}</span>
@@ -100,7 +116,7 @@ export function ExperienceSection() {
                     </details>
                   </li>
                 ))}
-              </ul>
+              </Log>
             </div>
           </Reveal>
         </div>
@@ -129,10 +145,67 @@ export function ExperienceSection() {
 
         .traj__list { list-style: none; margin: 0; padding: 0; }
 
+        /* The rail: a hairline down the log's left edge, filled with the
+           accent to the reading line (src/lib/timeline.js sets the scaleY) */
+        .traj__log { position: relative; padding-left: var(--s-6); }
+
+        .traj__rail {
+          position: absolute;
+          left: 4px;
+          top: 0;
+          bottom: 0;
+          width: 1px;
+          background: var(--rule-soft);
+        }
+
+        .traj__fill {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: -1px;
+          width: 3px;
+          background: var(--accent);
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+
         .entry {
+          position: relative;
           padding: 24px 0;
           border-bottom: 1px solid var(--rule-hair);
           scroll-margin-top: 96px; /* clears the fixed nav when a rack readout jumps here */
+        }
+
+        /* Node, centred on the rail level with the date line (NODE_INSET).
+           Upcoming: hollow. Current: accent, with a ring, and a short pop as
+           the line reaches it. Passed: filled ink. Scrolling back reverses
+           each step. */
+        .entry::before {
+          content: "";
+          position: absolute;
+          left: calc(-1 * var(--s-6));
+          top: 28px;
+          width: 9px;
+          height: 9px;
+          background: var(--bg);
+          border: 1px solid var(--ink-mute);
+          transition:
+            background-color var(--dur-2) ease,
+            border-color var(--dur-2) ease,
+            box-shadow var(--dur-3) var(--ease-out);
+        }
+
+        .entry[data-step="passed"]::before { background: var(--ink); border-color: var(--ink); }
+
+        .entry[data-step="current"]::before {
+          background: var(--accent);
+          border-color: var(--accent);
+          box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 20%, transparent);
+          animation: node-hit var(--dur-3) var(--ease-out);
+        }
+
+        @keyframes node-hit {
+          45% { transform: scale(1.45); }
         }
 
         /* Arriving from a rack readout: the role lights once, then settles,

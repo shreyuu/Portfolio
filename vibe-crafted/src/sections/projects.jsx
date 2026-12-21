@@ -13,7 +13,10 @@ import {
 import { lockScroll } from "../lib/scroll-lock.js";
 import { copyText } from "../lib/clipboard.js";
 import { announce } from "../lib/announce.js";
-import { ALL_WORK, projectsUsing } from "../lib/work.js";
+import { burstFrom } from "../lib/particles.js";
+import { ALL_WORK, projectsUsing, projectHash } from "../lib/work.js";
+import { trackSwipe, slideTo, SETTLE_MS } from "../lib/swipe.js";
+import { EFFECTS, elastic, shouldCommit } from "../lib/motion.js";
 
 const CHANNEL_TONE = {
   Vision:  "var(--ch-vision)",
@@ -29,6 +32,8 @@ const tone = (d) => CHANNEL_TONE[d] || "var(--ink-mute)";
 const usingCount = (tag) => projectsUsing(PORTFOLIO.projects, tag).length;
 
 const COPY_RESET_MS = 1800;
+// Share of the drawer's width a swipe must travel to dismiss it
+const DISMISS_SHARE = 1 / 3;
 const LINK_LABEL = { idle: "Copy link", copied: "Link copied", failed: "Couldn't copy" };
 
 // The note column: prefer a stated highlight, else the first clause of the blurb
@@ -90,13 +95,36 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
     setLinkState("idle");
   }, [view]);
 
-  const copyLink = async () => {
+  const copyLink = async (e) => {
+    const button = e.currentTarget;
     const url = window.location.href;
     const ok = await copyText(url);
+    if (ok) burstFrom(button);
     setLinkState(ok ? "copied" : "failed");
     announce(ok ? "Link copied" : `Couldn't copy. The link is ${url}`);
     window.setTimeout(() => setLinkState("idle"), COPY_RESET_MS);
   };
+
+  // Swipe right to dismiss (touch). It follows the finger, resists being
+  // pulled left past its edge, and either carries on out (past a third of
+  // its width, or flicked) or springs back. Close and Escape do the same.
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return undefined;
+    let width = 0;
+    return trackSwipe(el, {
+      onStart: () => { width = el.offsetWidth; },
+      onMove: (dx) => slideTo(el, elastic(dx, 0, width, width), false),
+      onEnd: ({ dx, vx, cancelled }) => {
+        if (!cancelled && shouldCommit(dx, vx, width * DISMISS_SHARE)) {
+          el.style.transition = ""; // its own slide carries it the rest of the way
+          onClose();
+        } else {
+          slideTo(el, 0, true);
+        }
+      },
+    });
+  }, [open, onClose]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -186,7 +214,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
               </button>
             </div>
 
-            <div className="pdx__body">
+            <div className="pdx__body" data-selectable>
               <h2 className="display pdx__title">{view.title}</h2>
               <p className="pdx__blurb">{view.blurb}</p>
 
@@ -273,6 +301,9 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           z-index: calc(var(--z-drawer) + 1);
           overflow-y: auto;
           overscroll-behavior: contain;
+          /* Vertical scroll and zoom stay the browser's; a horizontal swipe
+             is ours (dismiss) */
+          touch-action: pan-y pinch-zoom;
         }
 
         /* Parked off-screen it would still cast its shadow into the page */
@@ -451,6 +482,139 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
   );
 }
 
+/* ── Swipe actions (touch) ───────────────────────────────────────────────── */
+
+const ACTION_W = 88;
+const ACTIONS_W = 2 * ACTION_W;
+const ROW_CLOSE_MS = 700;
+const SWIPE_CLICK_MS = 400;
+
+// The one open row's close: opening another row shuts it first
+let closeOpenRow = null;
+
+/**
+ * On a touch screen a row slides left to show two shortcuts beneath it:
+ * Source and Copy link. They repeat the drawer's own buttons, which a tap on
+ * the row still opens, so nothing is reachable only by gesture. Actions are
+ * inert until revealed; screen readers and keyboards use the drawer.
+ */
+function SwipeItem({ project, children }) {
+  const liRef = React.useRef(null);
+  const actsRef = React.useRef(null);
+  const closeRef = React.useRef(() => {});
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+
+  React.useEffect(() => {
+    const li = liRef.current;
+    const row = li?.querySelector(".row--item");
+    if (!row) return undefined;
+    const acts = Array.from(actsRef.current.children);
+    let base = 0;
+    let hideTimer = 0;
+    let swipedAt = -Infinity;
+
+    // The actions grow in as the row uncovers them
+    const reveal = (x) => {
+      const p = Math.min(1, Math.max(0, -x / ACTIONS_W));
+      acts.forEach((a) => {
+        a.style.opacity = String(p);
+        a.style.transform = `scale(${0.85 + 0.15 * p})`;
+      });
+    };
+    const to = (x, settle) => {
+      slideTo(row, x, settle);
+      reveal(x);
+    };
+    const close = () => {
+      base = 0;
+      to(0, true);
+      setOpen(false);
+      if (closeOpenRow === close) closeOpenRow = null;
+      hideTimer = window.setTimeout(() => li.removeAttribute("data-swipe"), SETTLE_MS);
+    };
+    closeRef.current = close;
+
+    const stopSwipe = trackSwipe(row, {
+      onStart: () => {
+        window.clearTimeout(hideTimer);
+        if (closeOpenRow && closeOpenRow !== close) closeOpenRow();
+        li.setAttribute("data-swipe", "");
+      },
+      onMove: (dx) => to(elastic(base + dx, -ACTIONS_W, 0, ACTIONS_W), false),
+      onEnd: ({ dx, vx, cancelled }) => {
+        swipedAt = performance.now();
+        // From closed, opening is a swipe left; from open, a swipe right closes
+        const opening = !cancelled && (base === 0
+          ? shouldCommit(-dx, -vx, ACTIONS_W / 2)
+          : !shouldCommit(dx, vx, ACTIONS_W / 2));
+        if (!opening) return close();
+        base = -ACTIONS_W;
+        to(base, true);
+        setOpen(true);
+        closeOpenRow = close;
+      },
+    });
+
+    // While open, a press anywhere else closes it. A press on the row itself
+    // may be a drag (left to keep it open, right to shut it), so the row
+    // waits for the click: a plain tap on an open row closes it rather than
+    // opening the drawer.
+    const onDown = (e) => {
+      if (base === 0 || li.contains(e.target)) return;
+      close();
+    };
+    const onRowClick = (e) => {
+      // The click a swipe itself produces is trackSwipe's to swallow
+      if (base === 0 || performance.now() - swipedAt < SWIPE_CLICK_MS) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    row.addEventListener("click", onRowClick, true);
+    return () => {
+      stopSwipe();
+      window.clearTimeout(hideTimer);
+      document.removeEventListener("pointerdown", onDown, true);
+      row.removeEventListener("click", onRowClick, true);
+      if (closeOpenRow === close) closeOpenRow = null;
+    };
+  }, []);
+
+  const copyLink = async (e) => {
+    const button = e.currentTarget;
+    const url = window.location.origin + window.location.pathname + projectHash(project);
+    const ok = await copyText(url);
+    announce(ok ? `Link to ${project.title} copied` : `Couldn't copy. The link is ${url}`);
+    if (!ok) return;
+    burstFrom(button);
+    setCopied(true);
+    window.setTimeout(() => {
+      setCopied(false);
+      closeRef.current();
+    }, ROW_CLOSE_MS);
+  };
+
+  return (
+    <li ref={liRef} className="work__item">
+      <div className="swipe-acts" ref={actsRef} inert={open ? undefined : ""}>
+        <a href={project.href} target="_blank" rel="noreferrer" className="swipe-act swipe-act--src">
+          <ArrowUpRight size={14} />
+          <span>Source</span><span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        <button type="button" className="swipe-act swipe-act--link" onClick={copyLink}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 14L14 10 M9 7L12 4H20V12L17 15 M15 17L12 20H4V12L7 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+          </svg>
+          <span>{copied ? "Copied" : "Copy link"}</span>
+        </button>
+      </div>
+      {children}
+    </li>
+  );
+}
+
 /* ── Table ───────────────────────────────────────────────────────────────── */
 
 // The filter lives in App, so the toolkit and the drawer's stack tags can set
@@ -479,6 +643,12 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
   // Remounting the list on a filter change replays its short fade, which is
   // the cue that the rows below were swapped
   const listKey = `${filter.type}:${filter.value}`;
+
+  // Swipe actions only where there is a finger and no hover
+  const swipeable = React.useMemo(
+    () => EFFECTS.swipe && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true,
+    []
+  );
 
   return (
     <section id="projects" data-screen-label="Work" className="work">
@@ -540,12 +710,12 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
         </div>
 
         <ul className="work__rows" key={listKey}>
-          {rows.map((p) => (
-            <li key={p.n}>
-              {/* Named by its own content (number, title, channel, note); the
-                  stack tags repeat in the drawer, so they stay out of the name. */}
+          {rows.map((p) => {
+            /* Named by its own content (number, title, channel, note); the
+               stack tags repeat in the drawer, so they stay out of the name. */
+            const row = (
               <button
-                className="row row--item"
+                className={`row row--item${swipeable ? " row--swipe" : ""}`}
                 onClick={() => handleOpen(p)}
                 aria-haspopup="dialog"
                 data-project={p.n}
@@ -567,8 +737,11 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
                 </span>
                 <span className="row__go" aria-hidden="true"><ArrowUpRight size={13} /></span>
               </button>
-            </li>
-          ))}
+            );
+            return swipeable
+              ? <SwipeItem key={p.n} project={p}>{row}</SwipeItem>
+              : <li key={p.n}>{row}</li>;
+          })}
         </ul>
 
         {rows.length === 0 && <p className="work__empty">No runs on that channel.</p>}
@@ -597,7 +770,7 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           letter-spacing: 0.1em;
           text-transform: uppercase;
           color: var(--ink-mute);
-          transition: color .2s ease, border-color .2s ease, background .2s ease;
+          transition: color .2s ease, border-color .2s ease, background .2s ease, transform var(--dur-1) var(--ease-out);
         }
 
         .chan-btn__dot {
@@ -767,6 +940,44 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           justify-content: flex-end;
           transition: color .2s ease, transform .25s var(--ease);
         }
+
+        /* Swipe actions sit under the row's right end; the row covers them
+           (opaque while swiping) until it slides left. Clipped while
+           swiping, so a row pulled past its edge never widens the page. */
+        .work__item { position: relative; }
+        .work__item[data-swipe] { overflow: clip; }
+        .work__item[data-swipe] .row--item { background: var(--bg); }
+        .row--swipe { touch-action: pan-y pinch-zoom; }
+
+        .swipe-acts {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 1px;
+          display: flex;
+          visibility: hidden;
+        }
+
+        .work__item[data-swipe] .swipe-acts { visibility: visible; }
+
+        .swipe-act {
+          width: ${ACTION_W}px;
+          display: grid;
+          place-content: center;
+          justify-items: center;
+          gap: 6px;
+          opacity: 0;
+          font-family: var(--mono);
+          font-variation-settings: "wdth" 85, "wght" 500;
+          font-size: var(--t-micro);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          text-align: center;
+          text-decoration: none;
+        }
+
+        .swipe-act--src { background: var(--ink); color: var(--bg); }
+        .swipe-act--link { background: var(--accent); color: var(--accent-ink); }
 
         .work__empty {
           padding: 40px 4px;

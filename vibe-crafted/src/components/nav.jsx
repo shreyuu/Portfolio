@@ -317,11 +317,18 @@ export function ScrollProgress() {
   );
 }
 
-export function ThemeToggle({ theme, setTheme }) {
+export function ThemeToggle({ theme, toggleTheme }) {
   const isDark = theme === "dark";
+  // A pointer press reveals from the pointer; a keyboard press (no position,
+  // detail 0) lets App start it from the toggle's centre
+  const toggle = (e) => {
+    const fromPointer = e.detail > 0 && (e.clientX || e.clientY);
+    toggleTheme(fromPointer ? { x: e.clientX, y: e.clientY } : undefined);
+  };
   return (
     <button
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      type="button"
+      onClick={toggle}
       aria-label={`${isDark ? "Dark" : "Light"} theme, switch to ${isDark ? "light" : "dark"}`}
       className="lbl nav-ctl nav-toggle"
     >
@@ -336,7 +343,7 @@ export function ThemeToggle({ theme, setTheme }) {
   );
 }
 
-export function Nav({ theme, setTheme, openCmdK }) {
+export function Nav({ theme, toggleTheme, openCmdK }) {
   const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const burgerRef = React.useRef(null);
@@ -425,7 +432,7 @@ export function Nav({ theme, setTheme, openCmdK }) {
             <Download size={11} />
           </a>
 
-          <ThemeToggle theme={theme} setTheme={setTheme} />
+          <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
 
           <button
             type="button"
@@ -563,7 +570,7 @@ export function Nav({ theme, setTheme, openCmdK }) {
           padding: 0 11px;
           border: 1px solid var(--rule-soft);
           color: var(--ink);
-          transition: border-color var(--dur-2) ease, color var(--dur-2) ease;
+          transition: border-color var(--dur-2) ease, color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
         }
 
         .nav-kbd {
@@ -587,11 +594,18 @@ export function Nav({ theme, setTheme, openCmdK }) {
           align-items: flex-end;
         }
 
+        /* The lit bar rises to full height on the spring as the theme
+           flips; the other drops back. Grown from the baseline, like a
+           level meter. */
         .nav-toggle__meter > span {
           width: 3px;
           background: var(--rule-soft);
-          transition: background var(--dur-3) ease;
+          transform: scaleY(0.62);
+          transform-origin: bottom;
+          transition: background var(--dur-3) ease, transform var(--dur-spring) var(--spring);
         }
+
+        .nav-toggle__meter > span.on { transform: none; }
 
         .nav-toggle__meter > span:first-child { height: 9px; }
         .nav-toggle__meter > span:last-child { height: 13px; }
