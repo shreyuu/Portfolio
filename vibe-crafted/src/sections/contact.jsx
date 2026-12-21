@@ -5,6 +5,7 @@ import { PORTFOLIO } from "../data/portfolio.jsx";
 import { Reveal, ArrowUpRight, Download } from "../components/primitives.jsx";
 import { copyText } from "../lib/clipboard.js";
 import { announce } from "../lib/announce.js";
+import { burstFrom } from "../lib/particles.js";
 
 const COPY_RESET_MS = 1800;
 
@@ -45,8 +46,11 @@ export function Contact() {
 
   React.useEffect(() => () => window.clearTimeout(resetRef.current), []);
 
-  const copyEmail = async () => {
+  const copyEmail = async (e) => {
+    // Read before the await: React clears currentTarget once the handler returns
+    const hint = e.currentTarget.querySelector(".out__mail-hint");
     const ok = await copyText(p.email);
+    if (ok) burstFrom(hint);
     setCopyState(ok ? "copied" : "failed");
     announce(ok
       ? "Email address copied"

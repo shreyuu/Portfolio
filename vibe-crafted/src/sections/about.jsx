@@ -21,7 +21,7 @@ export function About({ onShowStack }) {
 
         <div className="about__body">
           <Reveal>
-            <div className="about__prose">
+            <div className="about__prose" data-selectable>
               {p.about.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}

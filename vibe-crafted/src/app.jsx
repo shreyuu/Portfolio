@@ -19,6 +19,8 @@ import { Contact } from "./sections/contact.jsx";
 import { PORTFOLIO } from "./data/portfolio.jsx";
 import { ALL_WORK, filterProjects, projectsUsing, useProjectRoute } from "./lib/work.js";
 import { announce } from "./lib/announce.js";
+import { EFFECTS, EASE_OUT, cssMs, prefersReducedMotion, revealRadius } from "./lib/motion.js";
+import { SelectionToolbar } from "./components/selection-toolbar.jsx";
 import { inject } from "@vercel/analytics";
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
@@ -78,6 +80,14 @@ function saveTheme(theme) {
   }
 }
 
+// Where the reveal grows from when the caller has no pointer position (the
+// palette, a keyboard press): the nav toggle, or the middle of the screen.
+function themeOrigin() {
+  const box = document.querySelector(".nav-toggle")?.getBoundingClientRect();
+  if (box && box.width > 0) return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+}
+
 function Analytics() {
   React.useEffect(() => {
     inject({ framework: "react" });
@@ -100,24 +110,55 @@ export function App() {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
 
-  // Theme change as one cross-fade of two page snapshots (View Transitions),
-  // composited as a single layer. Transitioning colour on every element
-  // re-styled ~1,500 nodes a frame and dropped to ~15fps on a slow CPU.
+  // Theme change as two page snapshots (View Transitions), composited as one
+  // layer: the new theme grows as a circle from `origin` (the toggle) over
+  // the old one. Transitioning colour on every element re-styled ~1,500 nodes
+  // a frame and dropped to ~15fps on a slow CPU; the snapshot holds 60fps.
   // No API, reduced motion or a hidden tab (which renders no frames for the
   // transition to wait on): the switch is instant.
-  const setTheme = React.useCallback((nextTheme) => {
-    if (nextTheme === theme) return;
+  const activeTransition = React.useRef(null);
+  // The theme the last request asked for. During a transition React state
+  // lags a frame or two behind (the old page is being captured), so a quick
+  // second click must toggle from here, not from the rendered theme.
+  const targetTheme = React.useRef(theme);
+  const setTheme = React.useCallback((nextTheme, origin) => {
+    if (nextTheme === targetTheme.current) return;
+    targetTheme.current = nextTheme;
     saveTheme(nextTheme);
-    const apply = () => flushSync(() => setThemeState(nextTheme));
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const canFade = typeof document.startViewTransition === "function" && document.visibilityState === "visible";
-    if (reduced || !canFade) {
+    // Applies the latest target, not this call's: a transition's update can
+    // run after a quicker second toggle has already landed
+    const apply = () => flushSync(() => setThemeState(targetTheme.current));
+    const canAnimate = typeof document.startViewTransition === "function" && document.visibilityState === "visible";
+    // A toggle mid-reveal lands at once rather than stacking a second circle
+    if (prefersReducedMotion() || !canAnimate || activeTransition.current) {
+      activeTransition.current?.skipTransition();
       apply();
       return;
     }
-    // A second toggle mid-fade skips the first fade; that is expected, not an error
-    document.startViewTransition(apply).ready.catch(() => {});
-  }, [theme]);
+    const root = document.documentElement;
+    const { x, y } = origin || themeOrigin();
+    if (EFFECTS.themeReveal) root.setAttribute("data-theme-reveal", "");
+    const transition = document.startViewTransition(apply);
+    activeTransition.current = transition;
+    transition.ready.then(() => {
+      if (!EFFECTS.themeReveal) return;
+      const r = revealRadius(x, y, window.innerWidth, window.innerHeight);
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: cssMs("--dur-theme", 560), easing: EASE_OUT, pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {}); // skipped by a second toggle: expected, not an error
+    transition.finished.finally(() => {
+      if (activeTransition.current !== transition) return;
+      activeTransition.current = null;
+      root.removeAttribute("data-theme-reveal");
+    });
+  }, []);
+
+  const toggleTheme = React.useCallback(
+    (origin) => setTheme(targetTheme.current === "dark" ? "light" : "dark", origin),
+    [setTheme]
+  );
 
   // Apply theme attribute and accent before paint (layout effects), so the
   // view transition's "after" snapshot already has the new theme
@@ -173,7 +214,7 @@ export function App() {
       <a href="#main" className="skip-link mono">Skip to content</a>
       <ScrollProgress />
       <Spine />
-      <Nav theme={theme} setTheme={setTheme} openCmdK={() => setCmdkOpen(true)} />
+      <Nav theme={theme} toggleTheme={toggleTheme} openCmdK={() => setCmdkOpen(true)} />
 
       {/* tabIndex -1: the skip link moves focus here, not just the scroll */}
       <main id="main" tabIndex={-1}>
@@ -189,6 +230,8 @@ export function App() {
         <Contact />
       </main>
 
+      <SelectionToolbar />
+
       <ProjectDetail
         project={activeProject}
         onClose={closeProject}
@@ -201,7 +244,7 @@ export function App() {
         open={cmdkOpen}
         setOpen={setCmdkOpen}
         theme={theme}
-        setTheme={setTheme}
+        toggleTheme={toggleTheme}
         openProject={openProject}
       />
 

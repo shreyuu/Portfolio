@@ -5,6 +5,19 @@ import { PORTFOLIO } from "../data/portfolio.jsx";
 import { copyText } from "../lib/clipboard.js";
 import { announce } from "../lib/announce.js";
 import { lockScroll } from "../lib/scroll-lock.js";
+import { burstFrom } from "../lib/particles.js";
+import { shake } from "../lib/motion.js";
+import { Cross } from "./primitives.jsx";
+
+// An empty axis with a flat trace: no signal for this query
+function NoSignal() {
+  return (
+    <svg className="cmdk-empty__icon" width="44" height="28" viewBox="0 0 44 28" fill="none" aria-hidden="true">
+      <path d="M2 2V26H42" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" />
+      <path d="M6 18H14L17 18L20 18H38" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="square" strokeDasharray="2 3" />
+    </svg>
+  );
+}
 
 // How long a result (e.g. "Email address copied") stays in the footer before
 // the palette closes itself.
@@ -19,7 +32,7 @@ function Highlight({ text, query }) {
   return <>{text.slice(0, at)}<mark>{text.slice(at, at + q.length)}</mark>{text.slice(at + q.length)}</>;
 }
 
-function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
+function buildCommands({ toggleTheme, theme, openProject, setOpen, notify }) {
   const p = PORTFOLIO || {};
   const sections = [
     { id: "top", label: "Top", section: "Section" },
@@ -63,6 +76,7 @@ function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
       section: "Action",
       run: async () => {
         const ok = await copyText(p.email || "");
+        if (ok) burstFrom(document.getElementById("cmdk-opt-copy-email"));
         notify(ok ? "Email address copied" : `Couldn't copy. The address is ${p.email}`);
         // A failure stays open, so the address in the footer can be read
         if (ok) window.setTimeout(() => setOpen(false), NOTICE_MS);
@@ -108,7 +122,7 @@ function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
       label: `Toggle theme — ${theme === "dark" ? "Light" : "Dark"}`,
       section: "Action",
       run: () => {
-        setTheme(theme === "dark" ? "light" : "dark");
+        toggleTheme();
         setOpen(false);
       },
     },
@@ -117,11 +131,12 @@ function buildCommands({ setTheme, theme, openProject, setOpen, notify }) {
   return [...actionCmds, ...navCmds, ...projectCmds];
 }
 
-export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) {
+export function CommandPalette({ open, setOpen, theme, toggleTheme, openProject }) {
   const [query, setQuery] = React.useState("");
   const [selectedIdx, setSelectedIdx] = React.useState(0);
   const [notice, setNotice] = React.useState("");
   const inputRef = React.useRef(null);
+  const fieldRef = React.useRef(null);
   const listRef = React.useRef(null);
   const shellRef = React.useRef(null);
 
@@ -131,8 +146,8 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
   }, []);
 
   const commands = React.useMemo(
-    () => buildCommands({ setTheme, theme, openProject, setOpen, notify }),
-    [theme, openProject, setTheme, setOpen, notify]
+    () => buildCommands({ toggleTheme, theme, openProject, setOpen, notify }),
+    [theme, openProject, toggleTheme, setOpen, notify]
   );
 
   const filtered = React.useMemo(() => {
@@ -147,6 +162,23 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
   React.useEffect(() => {
     setSelectedIdx(0);
   }, [query, open]);
+
+  // Results coming back after an empty search re-enter in a short stagger,
+  // so the list reads as restored rather than swapped. Only then: typing
+  // through results, or opening the palette, stays instant. A layout effect,
+  // so the attribute lands before the restored rows first paint.
+  const [restoring, setRestoring] = React.useState(false);
+  const wasEmpty = React.useRef(false);
+  React.useLayoutEffect(() => {
+    const empty = filtered.length === 0;
+    setRestoring(wasEmpty.current && !empty);
+    wasEmpty.current = empty;
+  }, [filtered.length]);
+
+  const clearQuery = () => {
+    setQuery("");
+    inputRef.current?.focus();
+  };
 
   // Focus the input on open; on close, hand focus back to whatever opened the
   // palette, unless a command has already moved it (e.g. into a project).
@@ -173,7 +205,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
-      } else if (e.key === "Escape" && open) {
+      } else if (e.key === "Escape" && open && !e.defaultPrevented) {
         setOpen(false);
       }
     };
@@ -200,6 +232,14 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
       e.preventDefault();
       const cmd = filtered[selectedIdx];
       if (cmd) cmd.run();
+      else {
+        shake(fieldRef.current);
+        announce(query.trim() ? `Nothing to open for ${query.trim()}` : "Nothing to open");
+      }
+    } else if (e.key === "Escape" && query) {
+      // First Escape clears the search, the next closes the palette
+      e.preventDefault();
+      setQuery("");
     } else if (e.key === "Tab") {
       e.preventDefault();
     }
@@ -224,6 +264,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
         aria-hidden={!open}
         inert={open ? undefined : ""}
       >
+        <div className="cmdk-field" ref={fieldRef}>
         <input
           ref={inputRef}
           name="cmdk-search"
@@ -246,20 +287,55 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
             filtered[selectedIdx] ? `cmdk-opt-${filtered[selectedIdx].id}` : undefined
           }
         />
+        {/* Pointer convenience; keyboards clear with Escape. Out of the tab
+            order either way, since Tab stays in the input. */}
+        <button
+          type="button"
+          className="cmdk-clear"
+          data-shown={query ? "" : undefined}
+          tabIndex={-1}
+          aria-hidden={!query}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={clearQuery}
+          aria-label="Clear search"
+        >
+          <Cross size={12} />
+        </button>
+        </div>
         {/* The listbox stays mounted, empty, so aria-controls always points
             at something; CSS hides it while it has no options */}
         {filtered.length === 0 && (
-          <p className="cmdk-empty">
-            Nothing matches <strong>{query.trim()}</strong>. Try a section, a project
-            name, or a tool such as <strong>fastapi</strong>.
-          </p>
+          <div className="cmdk-empty">
+            <NoSignal />
+            <p className="cmdk-empty__text">
+              Nothing matches <strong>{query.trim()}</strong>. Try a section, a project
+              name, or a tool such as <strong>fastapi</strong>.
+            </p>
+            <button
+              type="button"
+              className="stamp stamp--sm cmdk-empty__clear"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={clearQuery}
+              tabIndex={-1}
+            >
+              <span>Clear search</span>
+            </button>
+          </div>
         )}
-        <ul className="cmdk-list" id="cmdk-list" ref={listRef} role="listbox" aria-label="Commands">
+        <ul
+          className="cmdk-list"
+          id="cmdk-list"
+          ref={listRef}
+          role="listbox"
+          aria-label="Commands"
+          data-restoring={restoring ? "" : undefined}
+        >
             {filtered.map((c, i) => (
               <li
                 key={c.id}
                 id={`cmdk-opt-${c.id}`}
                 className="cmdk-item"
+                style={i < 8 ? { "--i": i } : undefined}
                 role="option"
                 aria-selected={i === selectedIdx}
                 tabIndex={-1}
@@ -283,7 +359,7 @@ export function CommandPalette({ open, setOpen, theme, setTheme, openProject }) 
             <span className="cmdk-foot__notice">{notice}</span>
           ) : (
             <>
-              <span className="cmdk-foot__keys" aria-hidden="true">↑ ↓ Navigate · ↵ Select · Esc Close</span>
+              <span className="cmdk-foot__keys" aria-hidden="true">↑ ↓ Navigate · ↵ Select · Esc {query ? "Clear" : "Close"}</span>
               <span>{filtered.length} result{filtered.length === 1 ? "" : "s"}</span>
             </>
           )}

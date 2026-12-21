@@ -136,7 +136,15 @@
   --dur-2: 200ms;   /* hover colour */
   --dur-3: 320ms;   /* fills, drawer, nav bar */
   --dur-4: 720ms;   /* reveals */
+  --dur-theme: 560ms;   /* the theme's circular reveal */
+  --stagger: 40ms;      /* between items entering as a group */
   --ease: cubic-bezier(.2, .7, .2, 1);
+  /* Strong ease-out for entrances and settles; EASE_OUT in src/lib/motion.js */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Gesture settle: springEasing(SPRING.snappy) from src/lib/motion.js,
+     sampled as linear(). Regenerate both together; motion.test.js checks it. */
+  --spring: linear(0, 0.048, 0.137, 0.255, 0.379, 0.496, 0.595, 0.687, 0.764, 0.822, 0.872, 0.91, 0.94, 0.96, 0.975, 0.987, 0.994, 0.999, 1.002, 1.003, 1.004, 1.004, 1.004, 1.003, 1.003, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1.001, 1);
+  --dur-spring: 440ms;
 
   /* Stacking — every fixed layer, lowest first */
   --z-spine: 700;
@@ -144,6 +152,7 @@
   --z-progress: 900;
   --z-cmdk: 1100;
   --z-drawer: 1200;
+  --z-fx: 1500;         /* particles and the selection toolbar, over everything but the skip link */
   --z-skip: 2000;
 
   /* Elevation. Only surfaces that float over the page cast a shadow (the
@@ -201,6 +210,15 @@ html[data-theme="dark"] {
 ::view-transition-new(root) {
   animation-duration: var(--dur-3);
   animation-timing-function: ease;
+}
+
+/* Theme reveal: the old page holds still and the new one grows over it as a
+   circle from the toggle. app.jsx sets the attribute and animates the
+   clip-path; without it the cross-fade above runs. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (max-width: 720px) {
@@ -441,7 +459,7 @@ body::before {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: color 220ms var(--ease), border-color 220ms var(--ease);
+  transition: color 220ms var(--ease), border-color 220ms var(--ease), transform var(--dur-1) var(--ease-out);
 }
 
 /* Fill sweeps in from the left like a bar chart filling */
@@ -469,6 +487,12 @@ body::before {
 
 /* Press feedback on touch too, where the hover fill never runs */
 .stamp:active { border-color: var(--ink); }
+
+/* Press: every pressable control dips 3% for as long as it is held. scale()
+   takes the label and icon with it, which is what reads as a physical press.
+   Released, it springs back on --ease-out; each control lists `transform` in
+   its own transition. */
+.stamp:active, .chan-btn:active, .nav-ctl:active, .tag--btn:active { transform: scale(0.97); }
 
 /* Hover only where a pointer can actually hover — on touch a tap would leave
    the fill stuck on after the finger lifts. */
@@ -500,7 +524,7 @@ body::before {
 .tag--btn {
   color: var(--ink-soft);
   border-color: var(--rule-soft);
-  transition: color .2s ease, border-color .2s ease;
+  transition: color .2s ease, border-color .2s ease, transform var(--dur-1) var(--ease-out);
 }
 
 .tag__n {
@@ -786,6 +810,9 @@ html.js .mask.in > span { transform: none; }
 
   /* Lists swap and disclosures open without travelling */
   .work__rows { animation: none !important; }
+
+  /* No press dip: the border change still confirms the press */
+  .stamp:active, .chan-btn:active, .nav-ctl:active, .tag--btn:active { transform: none; }
 }
 
 /* ==========================================================================
@@ -850,6 +877,45 @@ html.js .mask.in > span { transform: none; }
 }
 
 .cmdk-input::placeholder { color: var(--ink-mute); }
+
+/* The field and its clear button; room on the right so typed text never
+   runs under the cross */
+.cmdk-field { position: relative; }
+.cmdk-field .cmdk-input { padding-right: calc(22px + var(--control-h-sm)); }
+
+.cmdk-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--s-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  margin-top: calc(var(--control-h-sm) / -2);
+  color: var(--ink-soft);
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms var(--ease-out), color var(--dur-2) ease;
+}
+
+.cmdk-clear[data-shown] { opacity: 1; transform: none; pointer-events: auto; }
+.cmdk-clear:active { transform: scale(0.92); }
+
+@media (hover: hover) and (pointer: fine) {
+  .cmdk-clear:hover { color: var(--ink); }
+}
+
+/* Rows restored after an empty search come back in a short stagger */
+.cmdk-list[data-restoring] .cmdk-item {
+  animation: cmdk-row-in 200ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 8) * 24ms);
+}
+
+@keyframes cmdk-row-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
 
 .cmdk-list {
   list-style: none; margin: 0; padding: 6px 0;
@@ -923,13 +989,29 @@ html.js .mask.in > span { transform: none; }
 
 .cmdk-label { min-width: 0; overflow-wrap: anywhere; }
 
+/* Empty search: an axis with no trace, what happened, and a way back.
+   Enters as one group (icon, then text, then the action, 40ms apart) so the
+   swap from results reads as a change of state, not a blank. */
 .cmdk-empty {
-  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
   padding: 22px 22px 20px;
   font-size: var(--t-small);
   line-height: 1.55;
   color: var(--ink-soft);
 }
+
+.cmdk-empty > * { animation: cmdk-empty-in 220ms var(--ease-out) both; }
+.cmdk-empty > :nth-child(2) { animation-delay: var(--stagger); }
+.cmdk-empty > :nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
+
+@keyframes cmdk-empty-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.cmdk-empty__icon { color: var(--ink-mute); }
+.cmdk-empty__text { margin: 0; }
 
 .cmdk-empty strong {
   font-family: var(--mono);
@@ -955,3 +1037,24 @@ html.js .mask.in > span { transform: none; }
 
 /* No keyboard in hand, no key legend */
 @media (hover: none) { .cmdk-foot__keys { display: none; } }
+
+/* ==========================================================================
+   Effects layer — particle bursts (src/lib/particles.js)
+   Fixed, click-through and out of layout, so a burst can never shift or
+   block anything under it.
+   ========================================================================== */
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fx);
+  pointer-events: none;
+  overflow: clip;
+  contain: strict;
+}
+
+.fx-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

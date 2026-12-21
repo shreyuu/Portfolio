@@ -65,18 +65,51 @@ Colours are hex values, tuned by hand for contrast and noted next to each token.
 
 ## Elevation
 
-Only surfaces that float over the page cast a shadow: the command palette (`--elev-overlay`) and the project drawer (`--elev-edge`). Light-theme shadows are tinted from the ground's navy and layered (contact, mid, ambient). Dark-theme shadows are neutral, because a tint disappears on a near-black ground; depth there comes from the border. Everything printed on the page stays flat and ruled. An element parked off-screen drops its shadow (`.pdx[aria-hidden="true"]`).
+Only surfaces that float over the page cast a shadow: the command palette and the selection toolbar (`--elev-overlay`), and the project drawer (`--elev-edge`). Light-theme shadows are tinted from the ground's navy and layered (contact, mid, ambient). Dark-theme shadows are neutral, because a tint disappears on a near-black ground; depth there comes from the border. Everything printed on the page stays flat and ruled. An element parked off-screen drops its shadow (`.pdx[aria-hidden="true"]`).
 
 The nav bar is solid `--bg` once scrolled, not frosted. Never put `backdrop-filter`, `filter` or `transform` on `.nav`: that makes it the containing block for the fixed mobile menu inside it, and the menu shrinks to 62px.
 
 ## Motion
 
-- **Durations by job:** `--dur-1` 120ms (row highlight), `--dur-2` 200ms (hover colour), `--dur-3` 320ms (fills, drawer, nav bar), `--dur-4` 720ms (reveals). One curve: `--ease`.
+- **Durations by job:** `--dur-1` 120ms (row highlight, press), `--dur-2` 200ms (hover colour), `--dur-3` 320ms (fills, drawer, nav bar), `--dur-4` 720ms (reveals), `--dur-theme` 560ms (the theme reveal), `--dur-spring` 440ms (gesture settles). `--stagger` 40ms between items entering as a group.
+- **Curves by job:** `--ease` for hover and fills. `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) for anything entering, settling or answering a press. `--spring` for whatever a finger lets go of (a swiped row, the drawer). `--spring` is a `linear()` curve sampled from a real spring (`SPRING.snappy` in `src/lib/motion.js`, under 1% overshoot); `tests/motion.test.js` fails if the token and the generator drift apart. Never `ease-in` on UI.
 - **Animate `transform` and `opacity`.** The scroll progress bar is a `scaleX`, not a width. `will-change` is left to the browser.
-- **Fade groups, not parts.** The nameplate fades as one element while each line calibrates its width axis. Lines fading separately showed a darker seam where they overlapped. Theme changes use the View Transitions API: the old and new page cross-fade as one snapshot. Transitioning colour on every element dropped to about 15fps under 4× CPU throttling; the snapshot cross-fade holds 60fps.
+- **Fade groups, not parts.** The nameplate fades as one element while each line calibrates its width axis. Lines fading separately showed a darker seam where they overlapped. Theme changes use the View Transitions API: the new theme is revealed as one snapshot, through a circle that grows from the toggle (a `clip-path` animation on `::view-transition-new(root)`). Transitioning colour on every element dropped to about 15fps under 4× CPU throttling; the snapshot holds 60fps. A click during a running reveal skips it and applies the newest choice, so rapid toggles never stack or land on a stale theme.
 - **Content is never hidden behind motion.** The nameplate starts at 35% opacity, so it counts as painted on the first frame (observed LCP equals FCP). Reveals enhance text that is already present.
-- **Reduced motion:** `prefers-reduced-motion: reduce` switches off entrance animations, the calibrate effect, the row fade, the spine animation and the theme cross-fade. State changes stay instant and complete.
-- **Stacking:** use the z tokens (`--z-spine` 700 < `--z-nav` 800 < `--z-progress` 900 < `--z-cmdk` 1100 < `--z-drawer` 1200 < `--z-skip` 2000). Don't write raw z-index numbers.
+- **Reduced motion:** `prefers-reduced-motion: reduce` switches off entrance animations, the calibrate effect, the row fade, the spine animation, the theme reveal, particle bursts, the palette's shake and every spring settle (a released row or drawer snaps). Colour and opacity still fade for 150ms. State changes stay instant and complete. JS checks go through `prefersReducedMotion()` in `src/lib/motion.js`.
+- **Stacking:** use the z tokens (`--z-spine` 700 < `--z-nav` 800 < `--z-progress` 900 < `--z-cmdk` 1100 < `--z-drawer` 1200 < `--z-fx` 1500 < `--z-skip` 2000). Don't write raw z-index numbers.
+
+### Micro-interactions
+
+Each one has a job; none runs on its own or loops.
+
+| Interaction | Where | Code |
+|---|---|---|
+| Theme reveal | Nav toggle, palette | `setTheme` in `src/app.jsx` |
+| Connected progress | Experience: the rail fills and each node turns passed, current or upcoming as you read | `src/lib/timeline.js` |
+| Input feedback | Palette: a no-match Enter shakes and is announced; Esc clears, then closes | `src/components/command-palette.jsx` |
+| Empty state | Palette: icon, words and a "Clear search" button enter in a short stagger | `src/components/command-palette.jsx` |
+| Swipe to action, elastic edge | Touch only: swipe a project row left for Source and Copy link; swipe the drawer right to close. Past an edge the drag rubber-bands | `src/lib/swipe.js`, `elastic()` in `src/lib/motion.js` |
+| Selection toolbar | Mouse only: select text in About, Experience or a project for Copy, Link (a text-fragment URL) and Share | `src/components/selection-toolbar.jsx` |
+| Particle burst | A successful copy (email, project link, selection) | `src/lib/particles.js` |
+| Press | Every stamp, tag, channel button and nav control dips to 0.97 while held | `globals.css` |
+
+Four more have no honest home on the site yet. They are reusable components, demonstrated in a dev-only lab: run `npm run dev` and open `/lab.html`. The build has one input (`index.html`), so the lab never ships.
+
+| Component | Use it for |
+|---|---|
+| `Loadable`, `Skeleton`, `useDelayedFlag` (`src/components/skeleton.jsx`) | Anything that loads. The skeleton waits 200ms before it shows and then stays 500ms, so it never flashes |
+| `Field`, `useFieldState` (`src/components/field.jsx`) | Forms. A check as soon as a value is valid; an error only after the field is left, then live |
+| `HoldToConfirm` (`src/components/hold-to-confirm.jsx`) | Destructive actions. A 1s linear hold; a tap arms it and a second press confirms |
+| `StackSelect` (`src/components/stack-select.jsx`) | Bulk moves. Dragging gathers the selection; the arrow keys, Space and a Move button do the same |
+
+Rules for adding one:
+
+- **Gate it first.** If people do it many times a minute (the palette's open and close, list navigation), it gets no animation.
+- **One switch per effect** in `EFFECTS` (`src/lib/motion.js`). Turning one off keeps the feature and drops the motion.
+- **Gestures write `transform` straight to the element** during a drag, with no React render per move, then hand the settle to `--spring` (`slideTo()` in `src/lib/swipe.js`).
+- **Particles stay capped:** at most two bursts at once, on a fixed `.fx-layer` with `pointer-events: none`. Every node is removed when its animation ends.
+- **Scroll-linked work is throttled to one rAF** and only listens while its section is near the viewport (an `IntersectionObserver` with a 100% margin).
 
 ## States in words
 
