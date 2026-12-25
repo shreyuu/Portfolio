@@ -3,6 +3,7 @@
 
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
+import { useHydrated } from "./hydrated.js";
 
 const HASH_PREFIX = "#work/";
 
@@ -57,10 +58,14 @@ const pageUrl = () => window.location.pathname + window.location.search;
  * stepping between projects replaces it, so Back never walks the list.
  */
 export function useProjectRoute() {
-  const [active, setActive] = React.useState(() => projectFromHash(window.location.hash));
+  // The prerendered page has every drawer closed; a deep link opens its own
+  // straight after hydration
+  const hydrated = useHydrated();
+  const [active, setActive] = React.useState(() => (hydrated ? projectFromHash(window.location.hash) : null));
 
   React.useEffect(() => {
     const sync = () => setActive(projectFromHash(window.location.hash));
+    sync();
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);
     return () => {

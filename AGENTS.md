@@ -27,6 +27,8 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, the tests and the build for both 
 - Read `vibe-crafted/PRODUCT.md` before changing content or design. The "Instrument" identity is binding, and every number needs a source.
 - Content comes from `vibe-crafted/src/data/portfolio.jsx`. The case studies in `vibe-crafted/public/case-studies/` are self-contained static HTML. Keep their tokens in `case-study.css` in step with `src/styles/globals.css`.
 - The CSP in `vibe-crafted/vercel.json` pins a SHA-256 of the inline theme script in `index.html`. If you change that script, update the hash. `tests/security-headers.test.js` checks it.
+- The build prerenders the page (`scripts/prerender.mjs`) and `src/main.jsx` hydrates it. Never read `window`, the time, the theme or the URL while rendering: gate it on `useHydrated()` (`src/lib/hydrated.js`). `tests/prerender.test.jsx` checks the two renders match.
+- `/fonts` and `/assets` are cached as immutable. Changing a font file means giving it a new name.
 - Gate dev-only code with `import.meta.env.DEV` read directly. If you wrap it in a helper function, the minifier keeps the code in the production bundle.
 
 ## Design polish rules for `vibe-crafted/`

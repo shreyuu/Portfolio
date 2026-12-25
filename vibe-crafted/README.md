@@ -46,7 +46,7 @@ Then open <http://localhost:5173>. Vite hot-reloads on save.
 | ----------------- | ------------------------------------------------------------------- |
 | `npm run dev`     | Starts the Vite dev server with HMR on port 5173                    |
 | `npm test`        | Runs the Vitest suite in `tests/` (also run in CI)                  |
-| `npm run build`   | Writes a production bundle to `dist/` (~69 kB gzipped JS, ~3 kB CSS) |
+| `npm run build`   | Writes the prerendered site to `dist/` (~70 kB gzipped JS; the CSS is inlined in `index.html`) |
 | `npm run preview` | Serves the built `dist/` locally so you can check it before deploying |
 
 There is no linter or formatter in this subproject. CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test` and `npm run build` on Node 24. The only runtime dependencies are `react`, `react-dom` and `@vercel/analytics`.
@@ -86,6 +86,8 @@ vibe-crafted/
 ├── vite.config.js             # base: "./" so the build works from any sub-path
 ├── postcss.config.js          # intentionally empty (see Troubleshooting)
 ├── vercel.json                # SPA rewrite → /index.html
+├── scripts/
+│   └── prerender.mjs          # last build step: writes the rendered page and its CSS into dist/index.html
 ├── public/                    # copied verbatim to dist/
 │   ├── og-image.png           # 1200×630 social preview
 │   ├── resources/
@@ -96,7 +98,8 @@ vibe-crafted/
 │       ├── case-study.css     # self-contained token copy + case-study layout
 │       └── *.html             # 18 standalone case-study pages
 └── src/
-    ├── main.jsx               # entry: adds .js to <html>, imports CSS, mounts <App>
+    ├── main.jsx               # entry: imports CSS, hydrates the prerendered page (or mounts <App> in dev)
+    ├── entry-server.jsx       # build-time entry: renders <App> to HTML
     ├── app.jsx                # shell: theme, tweaks, palette + drawer state, analytics
     ├── data/
     │   └── portfolio.jsx      # ← single source of truth for all content
@@ -116,7 +119,7 @@ vibe-crafted/
         └── print.css          # A4 résumé print view
 ```
 
-Styling that applies to only one section sits next to that section, in a `<style>` block inside its component. `globals.css` holds only the tokens and the rules several sections share.
+Styling that applies to only one section sits next to that section, in a `.css` file with the component's name. `globals.css` holds only the tokens and the rules several sections share.
 
 ---
 
@@ -291,7 +294,7 @@ The type ramp runs from `--t-display` (`clamp(50px, 12.5vw, 168px)`) down to `--
 - The command palette and the project drawer both trap <kbd>Tab</kbd> focus and close on <kbd>Esc</kbd>.
 - Filter buttons expose `aria-pressed`. Decorative SVGs use `aria-hidden`.
 - **Reduced motion:** under `prefers-reduced-motion: reduce`, reveal animations are off, the theme cross-fade is skipped, and the spine doesn't record a trace. It still draws the axis, the section events and the numeric readout, so no information is lost.
-- **No-JS / failed-bundle safety:** reveal-on-scroll hides content only after `main.jsx` adds a `.js` class to `<html>`. If the bundle fails, the page still renders all of its content.
+- **No-JS / failed-bundle safety:** reveal-on-scroll hides content only after `App` mounts and adds a `.js` class to `<html>`. If the bundle fails, the page still renders all of its content.
 - Colour tokens were chosen to meet WCAG AA contrast (see [Signal ramp](#signal-ramp)).
 
 ## SEO & metadata
@@ -314,7 +317,7 @@ The site is deployed on **Vercel**.
 
 - **Root Directory:** `vibe-crafted` (set in the Vercel project settings, because the repo root contains the old CRA app)
 - **Framework preset:** Vite. Build command `npm run build`, output directory `dist`.
-- **`vercel.json`** sets the security headers: an enforced CSP (the inline theme script is allowed by its SHA-256), `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`. There are no rewrites. `/case-studies/*.html`, the résumé PDF and other static assets are served straight from `dist/`.
+- **`vercel.json`** caches `/assets` and `/fonts` for a year as immutable, so rename a font file whenever you change it. It also sets the security headers: an enforced CSP (the inline theme script is allowed by its SHA-256), `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`. There are no rewrites. `/case-studies/*.html`, the résumé PDF and other static assets are served straight from `dist/`.
 - **Analytics:** `@vercel/analytics` is injected once from `<Analytics />` in `app.jsx`.
 
 Because `vite.config.js` sets `base: "./"`, `dist/` is fully relative and also works on GitHub Pages, on Netlify, or opened straight from disk.

@@ -1,0 +1,58 @@
+/* Positioned by transform alone, so following a scroll is a
+   composite, not a layout */
+.sel-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-fx);
+  pointer-events: none;
+}
+
+.sel-bar[data-open] { pointer-events: auto; }
+
+/* A floating surface, so it may cast the overlay shadow. Inverted
+   ink, like a tooltip; no blur. Grows from the selection's side. */
+.sel-bar__inner {
+  display: flex;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--elev-overlay);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transform-origin: 50% 100%;
+  transition: opacity 150ms ease, transform 180ms var(--ease-out);
+}
+
+.sel-bar[data-below] .sel-bar__inner {
+  transform: translateY(-4px) scale(0.96);
+  transform-origin: 50% 0;
+}
+
+.sel-bar[data-open] .sel-bar__inner { opacity: 1; transform: none; }
+
+.sel-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 11px;
+  color: var(--bg);
+  font-family: var(--mono);
+  font-variation-settings: "wdth" 88, "wght" 500;
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
+}
+
+.sel-bar button + button { border-left: 1px solid color-mix(in oklab, var(--bg) 24%, transparent); }
+
+/* Fits Copied, the longest label, so the bar never changes width */
+.sel-bar__lbl { display: inline-block; min-width: calc(6ch + 6 * 0.14em); text-align: left; }
+
+.sel-bar button:active { transform: scale(0.96); }
+.sel-bar button:focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sel-bar button:hover { background: color-mix(in oklab, var(--bg) 14%, transparent); }
+}

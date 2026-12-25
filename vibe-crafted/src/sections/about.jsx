@@ -4,6 +4,7 @@ import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
 import { SectionHeader, Reveal, ArrowUpRight, StackButton } from "../components/primitives.jsx";
 import { projectsUsing } from "../lib/work.js";
+import "./about.css";
 
 export function About({ onShowStack }) {
   const p = PORTFOLIO;
@@ -103,118 +104,6 @@ export function About({ onShowStack }) {
           </div>
         </div>
       </div>
-
-      <style>{`
-        .about { padding: var(--section-pad) 0 var(--section-end); }
-
-        .about__body {
-          display: grid;
-          grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-          gap: 56px;
-          margin-top: 8px;
-        }
-
-        .about__prose p {
-          margin: 0 0 20px;
-          font-size: clamp(16px, 1.35vw, 18.5px);
-          line-height: 1.68;
-          color: var(--ink-soft);
-          max-width: 62ch;
-        }
-
-        .about__prose p:first-child {
-          color: var(--ink);
-          font-size: clamp(17px, 1.5vw, 21px);
-          line-height: 1.6;
-        }
-
-        .about__links {
-          display: flex;
-          gap: 22px;
-          flex-wrap: wrap;
-          margin-top: 26px;
-        }
-
-        .about__spec {
-          margin: 0;
-          border-top: 1px solid var(--rule);
-        }
-
-        .about__spec-row {
-          display: grid;
-          grid-template-columns: 82px minmax(0, 1fr);
-          gap: 16px;
-          padding: 13px 0;
-          border-bottom: 1px solid var(--rule-hair);
-          align-items: baseline;
-        }
-
-        .about__spec dt { margin: 0; }
-
-        .about__spec dd {
-          margin: 0;
-          text-wrap: balance;
-          font-size: var(--t-small);
-          line-height: 1.5;
-          min-width: 0;
-          overflow-wrap: anywhere;
-          color: var(--ink);
-        }
-
-        /* ── Toolkit ──────────────────────────────────────────────────── */
-
-        .about__tk { margin-top: 72px; }
-
-        .tk-hint {
-          margin: 10px 0 0;
-          font-size: var(--t-caption);
-          color: var(--ink-mute);
-        }
-
-        .tk-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 0 56px;
-          margin-top: 6px;
-        }
-
-        .tk-cat {
-          padding: 20px 0;
-          border-top: 1px solid var(--rule-hair);
-        }
-
-        .tk-cat__head {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 12px;
-          margin-bottom: 12px;
-        }
-
-        .tk-cat__name {
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 600;
-          font-size: 13px;
-          letter-spacing: -0.01em;
-          color: var(--ink);
-        }
-
-        .tk-cat__items {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 5px;
-        }
-
-        @media (max-width: 940px) {
-          .about__body { grid-template-columns: 1fr; gap: 34px; }
-          .tk-grid { grid-template-columns: 1fr; gap: 0; }
-        }
-
-        @media (max-width: 620px) {
-          .tk-grid { grid-template-columns: 1fr; gap: 0; }
-        }
-
-      `}</style>
     </section>
   );
 }
