@@ -16,7 +16,7 @@ import "./hero.css";
 // role in Trajectory (#exp-…). tests/work-interactions checks each resolves.
 const RACK = [
   { value: "7",      unit: "windows", label: "Drift warning lead", source: "Dissertation · refitted SHAP", tone: "var(--sig-2)", href: "#work/feature-drift-mcr" },
-  { value: "0.872",  unit: "",    label: "Churn ROC-AUC",      source: "MSc · out-of-time test split",    tone: "var(--sig-3)", href: "#edu-nottingham" },
+  { value: "0.872",  unit: "",    label: "Churn ROC-AUC",      source: "MSc · out-of-time test split",    tone: "var(--sig-3)", href: "#work/18" },
   { value: "~1,554", unit: "",    label: "Automated tests",    source: "Black Spot rebuild · 5 suites",   tone: "var(--sig-4)", href: "#work/accident-black-spot" },
   { value: "5",      unit: "segments", label: "From 3,000 customers", source: "Retail segmentation · K-means", tone: "var(--sig-0)", href: "#work/retail-segmentation" },
 ];

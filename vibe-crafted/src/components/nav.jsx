@@ -448,7 +448,7 @@ export function Nav({ theme, toggleTheme, openCmdK }) {
           </svg>
           <span className="nav-plate">
             <span className="mono nav-plate__name">Shreyash Meshram</span>
-            <span className="lbl nav-plate__sub">Data science × Python</span>
+            <span className="lbl nav-plate__sub">Data analysis × Python</span>
           </span>
         </a>
 

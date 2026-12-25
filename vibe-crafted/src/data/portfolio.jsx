@@ -2,7 +2,7 @@
 
 export const PORTFOLIO = {
   name: "Shreyash Meshram",
-  role: "Data scientist and Python engineer",
+  role: "Data analyst and Python engineer",
   location: "Nottingham, UK",
   email: "shreyashmeshram0031@gmail.com",
   github: "https://github.com/shreyuu",
@@ -16,7 +16,7 @@ export const PORTFOLIO = {
     "I've just finished an MSc in Business Analytics at the University of Nottingham. My dissertation tested whether a model's feature importance can warn of concept drift before its accuracy drops. Before that came a BE in Computer Engineering, two Python back-end internships, and a road-safety app I rebuilt in 2026 with about 1,554 automated tests.",
 
   about: [
-    "I'm a data scientist and Python engineer, and I've just completed an MSc in Business Analytics (Merit) at the University of Nottingham, after a BE in Computer Engineering.",
+    "I'm a data analyst and Python engineer, and I've just completed an MSc in Business Analytics (Merit) at the University of Nottingham, after a BE in Computer Engineering.",
     "My dissertation asked a practical monitoring question: can a change in how a model uses its features warn of concept drift before accuracy falls? On a 200,000-instance benchmark stream, refitted SHAP importance alarmed seven windows early, tying DDM and ahead of ADWIN. Every signal was checked against bootstrap null bands and permutation negative controls.",
     "On the engineering side, I've built Django back ends in two internships and rebuilt my published BE project as a full system: React Native app, Next.js moderation dashboard and FastAPI analytics, with about 1,554 tests.",
     "I'm looking for a graduate role where models and code both have to hold up.",
@@ -51,7 +51,7 @@ export const PORTFOLIO = {
     {
       role: "Python Developer Intern",
       id: "arohi", // anchor: #exp-arohi
-      company: "Arohi Softwares",
+      company: "Arohi Softwares, Nashik, India",
       period: "Aug 2024 – Feb 2025",
       duration: "7 mo",
       blurb:
@@ -66,7 +66,7 @@ export const PORTFOLIO = {
     {
       role: "Software Developer Intern",
       id: "nerdtech", // anchor: #exp-nerdtech
-      company: "NerdTech",
+      company: "NerdTech, Nashik, India",
       period: "Mar 2024 – Apr 2024",
       duration: "2 mo",
       blurb:
@@ -104,7 +104,7 @@ export const PORTFOLIO = {
       period: "Aug – Sep 2021",
       duration: "1 mo",
       blurb:
-        "Built two WordPress sites: an e-commerce store and a coffee-shop site.",
+        "Built two WordPress sites to client requirements: an e-commerce store and a coffee-shop site.",
       skills: ["WordPress"],
     },
   ],
@@ -128,8 +128,8 @@ export const PORTFOLIO = {
       ],
     },
     {
-      school: "Sandip Institute of Technology & Research Centre",
-      degree: "BE, Computer Engineering · First Class",
+      school: "Sandip Institute of Technology & Research Centre (Savitribai Phule Pune University)",
+      degree: "BE, Computer Engineering · First Class, CGPA 7.42/10",
       period: "2022 – 2025",
       place: "Nashik, Maharashtra, India",
       notes: [
@@ -148,8 +148,8 @@ export const PORTFOLIO = {
       ],
     },
     {
-      school: "Sandip Polytechnic",
-      degree: "Diploma, Computer Engineering · 85.37%, Distinction",
+      school: "Sandip Polytechnic (MSBTE)",
+      degree: "Diploma, Computer Engineering · 85.37%, First Class with Distinction",
       period: "2019 – 2022",
       place: "Nashik, India",
       notes: [
@@ -164,23 +164,62 @@ export const PORTFOLIO = {
     },
   ],
 
-  // Four categories, evidence only: each item is used in a project, a role or the MSc.
+  // Only items with a public source: the third paper on the CV (OAIJSE) waits
+  // for a confirmed year and link.
+  publications: [
+    {
+      title: "Black Spot Detection using Android",
+      authors: "Patil, P. G., Budhewar, A. S., Joshi, A., Sapkal, K., Meshram, S. and Tejale, T.",
+      venue: "IJASRET, 9(3), pp. 104–108",
+      year: "2025",
+      href: "https://doi.org/10.65521/ijasret.v9i3.2047",
+    },
+    {
+      title: "Sign Language Recognition using Machine Learning",
+      authors: "Gaikwad, G., Meshram, S., Jangale, M., Mahajan, D. and Nevkar, K.",
+      venue: "IJSDR, 7(5), pp. 485–488",
+      year: "2022",
+    },
+  ],
+
+  certificates: [
+    { title: "Cloud Practitioner Essentials assessment, Gold (80%)", issuer: "NASSCOM FutureSkills Prime", year: "2024" },
+    { title: "AWS Knowledge: Cloud Essentials training badge", issuer: "AWS Training and Certification", year: "2024" },
+    { title: "Machine Learning with AI using Python, internship certificate", issuer: "Knowledge Solutions India", year: "2022" },
+    { title: "CCTV Installation and Technician", issuer: "One-month course, examination passed" },
+  ],
+
+  languages: [
+    { name: "English", level: "Professional working proficiency" },
+    { name: "Hindi", level: "First language" },
+    { name: "Marathi", level: "Spoken" },
+  ],
+
+  // Evidence only: each item is used in a project, a role or the MSc.
   skills: [
     {
       label: "Languages & Tools",
-      items: ["Python", "TypeScript", "JavaScript", "SQL", "Git", "Docker"],
+      items: ["Python", "TypeScript", "JavaScript", "SQL", "Git", "GitHub Actions", "Docker", "pytest", "Jest", "Claude Code", "Codex"],
     },
     {
       label: "Backend & Frameworks",
-      items: ["FastAPI", "Django", "Flask", "React", "React Native", "Next.js", "TailwindCSS", "REST APIs"],
+      items: ["FastAPI", "Django", "Django REST Framework", "Flask", "React", "React Native", "Expo", "Next.js", "TailwindCSS", "REST APIs"],
     },
     {
       label: "Data Science & ML",
-      items: ["scikit-learn", "pandas", "NumPy", "SHAP", "TensorFlow", "OpenCV", "MediaPipe"],
+      items: ["scikit-learn", "pandas", "NumPy", "matplotlib", "SHAP", "River", "TensorFlow", "Keras", "OpenCV", "MediaPipe"],
+    },
+    {
+      label: "NLP & LLMs",
+      items: ["VADER", "Gensim", "FinBERT", "NetworkX", "LangChain", "Ollama"],
     },
     {
       label: "Data & Databases",
-      items: ["PostgreSQL", "Firebase", "MySQL", "MongoDB", "Databricks", "Tableau"],
+      items: ["PostgreSQL", "pgvector", "Firebase", "MySQL", "MongoDB", "Spark SQL", "Databricks", "Tableau"],
+    },
+    {
+      label: "Methods",
+      items: ["Feature engineering", "Model evaluation", "Out-of-time validation", "Drift detection", "Bootstrap & permutation tests", "Clustering", "KPI design", "Market research", "Client presentation", "Technical writing"],
     },
   ],
 
@@ -194,7 +233,7 @@ export const PORTFOLIO = {
       domain: "ML",
       status: "MSc 2026",
       blurb:
-        "MSc dissertation, University of Nottingham. Tests whether a change in how a model uses its features can warn of concept drift before its accuracy drops.",
+        "MSc dissertation, University of Nottingham, supervised by Professor Gavin Smith. Tests whether a change in how a model uses its features can warn of concept drift before its accuracy drops.",
       highlights: [
         "Refitted SHAP importance alarmed 7 windows before accuracy degraded, on a 200,000-instance stream",
         "Tied DDM and came ahead of ADWIN; frozen-model signals stayed silent, as predicted",
@@ -246,7 +285,8 @@ export const PORTFOLIO = {
       highlights: [
         "FinBERT sentiment on news headlines",
         "SVR 7-day price forecast",
-        "Separate Node.js/TypeScript account service on MySQL",
+        "EMA, MACD, Bollinger Band and OBV charts",
+        "Separate Node.js/TypeScript account service on MySQL, with bcrypt-hashed passwords",
       ],
       stack: ["FastAPI", "React", "TypeScript", "scikit-learn", "FinBERT", "MySQL"],
       href: "https://github.com/shreyuu/FinCastAI",
@@ -276,7 +316,8 @@ export const PORTFOLIO = {
       highlights: [
         "Behavioural features from basket + line-item data",
         "Winsorisation, log-transform, RobustScaler, PCA",
-        "K-Means with silhouette and elbow validation",
+        "K-Means with silhouette and elbow validation, stability checked with the Adjusted Rand Index",
+        "Segments profiled from 1,824 down to 37 customers",
       ],
       stack: ["Python", "Pandas", "scikit-learn", "PCA", "K-Means", "Matplotlib"],
       href: "https://github.com/shreyuu/retail-customer-segmentation",
@@ -306,6 +347,8 @@ export const PORTFOLIO = {
       highlights: [
         "Preprocessing + modelling pipeline saved end-to-end",
         "Calibrated final pipeline for honest probabilities",
+        "Six models compared with cross-validation, including a majority-class baseline",
+        "Call duration excluded to prevent target leakage",
         "Decision-tree visualisation for stakeholder explanation",
       ],
       stack: ["Python", "scikit-learn", "Pandas", "Matplotlib", "Joblib"],
@@ -320,10 +363,11 @@ export const PORTFOLIO = {
         "Comparative analytics of Wired vs The Verge on Bluesky: collection, cleaning, sentiment, LDA topic modelling, keyword networks, micro-influencer scoring, and a brand perceptual map.",
       highlights: [
         "Seven-stage notebook pipeline, end-to-end",
-        "LDA topic models + keyword network centrality",
+        "2,731 posts, scored with VADER sentiment",
+        "LDA topic models chosen by coherence + keyword network centrality",
         "Micro-influencer scoring + perceptual map",
       ],
-      stack: ["Python", "NLTK", "Gensim", "NetworkX", "scikit-learn", "Matplotlib"],
+      stack: ["Python", "VADER", "NLTK", "Gensim", "NetworkX", "scikit-learn", "Matplotlib"],
       href: "https://github.com/shreyuu/bluesky-brand-intelligence",
       caseStudy: "case-studies/bluesky-brand-intelligence.html",
     },
@@ -336,7 +380,9 @@ export const PORTFOLIO = {
         "My published BE road-safety project, rebuilt as a full system: an Expo app with proximity warnings, incident reports and SOS, a Next.js moderation dashboard and a FastAPI analytics service on Firebase. Analytics only propose black spots; an administrator publishes every warning.",
       highlights: [
         "About 1,554 automated tests across five suites",
-        "DBSCAN clustering and an ECLAT miner cross-checked against FP-Growth",
+        "DBSCAN clustering (haversine, 150 m) and an ECLAT miner cross-checked against FP-Growth",
+        "Firestore rules enforce no location history, no self-moderation and a log of every privileged action",
+        "Original 2025 Android app, team of four: I built the Firebase back end and the ECLAT mining",
         "Runs against Firebase emulators; not yet deployed",
       ],
       stack: ["React Native", "Expo", "Next.js", "FastAPI", "Firebase", "TypeScript", "Python"],
@@ -395,6 +441,11 @@ export const PORTFOLIO = {
       status: "IJSDR 2022",
       blurb:
         "Real-time hand-sign detection with MediaPipe, audio feedback via gTTS.",
+      highlights: [
+        "Led a four-person diploma team",
+        "TensorFlow/Keras classifier on MediaPipe hand landmarks",
+        "Published in IJSDR, 2022",
+      ],
       stack: ["Python", "TensorFlow", "MediaPipe", "OpenCV", "gTTS"],
       href: "https://github.com/shreyuu/Hand-Gesture-Recognition",
       caseStudy: "case-studies/hand-gesture-recognition.html",
@@ -428,6 +479,34 @@ export const PORTFOLIO = {
       stack: ["Django", "React", "Tailwind", "OWM"],
       href: "https://github.com/shreyuu/TempTracker",
       caseStudy: "case-studies/temptracker.html",
+    },
+    {
+      // No public source: the repository holds submitted coursework.
+      n: "18",
+      title: "Customer Churn Prediction",
+      domain: "ML",
+      status: "MSc 2026",
+      blurb:
+        "MSc coursework predicting customer churn. Spark SQL features over four 14-day windows for 8,314 customers on Databricks, with a tuned random forest validated out of time.",
+      highlights: [
+        "Test ROC-AUC 0.872 and PR-AUC 0.702, out of time",
+        "Threshold chosen for the business case: recall 0.449 to 0.743, F1 0.562 to 0.677",
+        "Reliance on visit frequency documented as a limitation",
+      ],
+      stack: ["Python", "Spark SQL", "Databricks", "scikit-learn"],
+    },
+    {
+      n: "19",
+      title: "VASP-N Consultancy Pitch",
+      domain: "Data",
+      status: "MSc 2026",
+      blurb:
+        "Five-person MSc group pitch on loyalty personalisation, presented as a consultancy.",
+      highlights: [
+        "Designed the KPI, technology-stack and data slides",
+        "Proposed the project-selection criterion the team adopted",
+      ],
+      stack: ["KPI design"],
     },
   ],
 };

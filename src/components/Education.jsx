@@ -36,9 +36,7 @@ const Education = () => {
       period: 'Sep 2025 – Sep 2026',
       location: 'Jubilee Campus, Nottingham, UK',
       achievements: [
-        'Full-time MSc programme (RQF Level 7)',
-        'IELTS Overall Score: 6.5 (B2 CEFR equivalent)',
-        'CAS Number: E4G8II9N54O0E7'
+        'Full-time MSc programme (RQF Level 7)'
       ],
       skills: [
         'Analytics Specializations',

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PORTFOLIO } from "../data/portfolio.jsx";
-import { SectionHeader, Reveal, Chip } from "../components/primitives.jsx";
+import { SectionHeader, Reveal, Chip, ArrowUpRight } from "../components/primitives.jsx";
 import { useTimeline } from "../lib/timeline.js";
 import "./experience.css";
 
@@ -16,6 +16,21 @@ function Log({ children }) {
   return (
     <div className="traj__log" ref={logRef}>
       <span className="traj__rail" aria-hidden="true"><span className="traj__fill" ref={fillRef} /></span>
+      <ul className="traj__list">{children}</ul>
+    </div>
+  );
+}
+
+// Papers, certificates and languages: a titled list with no rail, since most
+// of it isn't a timeline.
+function Record({ label, count, children }) {
+  return (
+    <div className="traj__record">
+      <div className="traj__col-head">
+        <h3 className="lbl" style={{ color: "var(--ink)" }}>{label}</h3>
+        <span className="traj__rule" />
+        <span className="lbl">{count}</span>
+      </div>
       <ul className="traj__list">{children}</ul>
     </div>
   );
@@ -118,6 +133,40 @@ export function ExperienceSection() {
                   </li>
                 ))}
               </Log>
+
+              <Record label="Publications" count={`${p.publications.length} papers`}>
+                {p.publications.map((r) => (
+                  <li className="record" key={r.title}>
+                    <div className="record__title">
+                      {r.href ? (
+                        <a href={r.href} target="_blank" rel="noreferrer" className="u-link">
+                          {r.title}<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={10} />
+                        </a>
+                      ) : r.title}
+                    </div>
+                    <div className="record__note">{r.authors}</div>
+                    <div className="record__note">{r.venue} · {r.year}</div>
+                  </li>
+                ))}
+              </Record>
+
+              <Record label="Certificates" count={`${p.certificates.length} held`}>
+                {p.certificates.map((c) => (
+                  <li className="record" key={c.title}>
+                    <div className="record__title">{c.title}</div>
+                    <div className="record__note">{[c.issuer, c.year].filter(Boolean).join(" · ")}</div>
+                  </li>
+                ))}
+              </Record>
+
+              <Record label="Languages" count={`${p.languages.length} spoken`}>
+                {p.languages.map((l) => (
+                  <li className="record" key={l.name}>
+                    <div className="record__title">{l.name}</div>
+                    <div className="record__note">{l.level}</div>
+                  </li>
+                ))}
+              </Record>
             </div>
           </Reveal>
         </div>
