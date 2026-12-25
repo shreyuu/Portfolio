@@ -59,7 +59,7 @@ describe("R1 / M1 — the fold", () => {
 describe("U1–U3 — calls to action say what they do", () => {
   it("labels the work jump as projects, not results", async () => {
     await renderApp();
-    const jump = screen.getByRole("link", { name: /see the 18 projects/i });
+    const jump = screen.getByRole("link", { name: /see the 20 projects/i });
     expect(jump.getAttribute("href")).toBe("#projects");
   });
 
@@ -103,6 +103,23 @@ describe("R4 / R6 — copy matches its sources and the nav", () => {
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const options = await screen.findAllByRole("option");
     expect(options[0].textContent).toMatch(/copy email/i);
+  });
+});
+
+describe("CV content on the page", () => {
+  it("lists publications, certificates and languages", async () => {
+    const { container } = await renderApp();
+    const traj = container.querySelector("#experience").textContent;
+    for (const x of [...PORTFOLIO.publications, ...PORTFOLIO.certificates]) expect(traj).toContain(x.title);
+    for (const l of PORTFOLIO.languages) expect(traj).toContain(l.name);
+  });
+
+  it("offers no Source link for a project without a public repository", async () => {
+    const { ProjectDetail } = await import("../src/sections/projects.jsx");
+    const churn = PORTFOLIO.projects.find((p) => p.title === "Customer Churn Prediction");
+    render(<ProjectDetail project={churn} onClose={() => {}} />);
+    expect(screen.getByRole("dialog").textContent).toContain("0.872");
+    expect(screen.queryByRole("link", { name: /source/i })).toBeNull();
   });
 });
 

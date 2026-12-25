@@ -84,7 +84,7 @@ describe("A3 — accessible names contain the visible label", () => {
   it("project rows take their name from their content and announce a dialog", async () => {
     const { container } = await renderApp();
     const rows = container.querySelectorAll(".row--item");
-    expect(rows.length).toBe(18);
+    expect(rows.length).toBe(20);
     rows.forEach((row) => {
       expect(row.hasAttribute("aria-label")).toBe(false);
       expect(row.getAttribute("aria-haspopup")).toBe("dialog");

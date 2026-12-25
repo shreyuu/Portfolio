@@ -24,7 +24,7 @@ const About = () => {
         className="mb-4 leading-relaxed"
         variants={fadeInUp}
       >
-        I&apos;m a <span className="text-purple-300 font-semibold">data scientist and Python engineer</span> with an MSc in Business Analytics (Merit) from the University of Nottingham.
+        I&apos;m a <span className="text-purple-300 font-semibold">data analyst and Python engineer</span> with an MSc in Business Analytics (Merit) from the University of Nottingham.
         I build <span className="text-purple-300 font-semibold">machine-learning systems</span> and
         <span className="text-purple-300 font-semibold"> measure whether they work</span>: my dissertation tested whether
         feature importance can warn of concept drift before accuracy drops.

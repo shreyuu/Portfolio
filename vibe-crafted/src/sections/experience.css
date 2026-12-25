@@ -171,6 +171,29 @@
 
 .entry__tags { display: flex; flex-wrap: wrap; gap: 5px; }
 
+/* Papers, certificates, languages */
+.traj__record { margin-top: var(--s-8); }
+
+.traj__record h3 { margin: 0; }
+
+.record {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--rule-hair);
+  overflow-wrap: anywhere;
+}
+
+.record__title {
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.record__note {
+  font-size: var(--t-caption);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
 /* Modules disclosure */
 .entry__mods summary {
   cursor: pointer;

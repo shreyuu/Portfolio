@@ -1,6 +1,6 @@
 // Work — a results table, not a card wall.
 //
-// 17 equal cards force the reader to parse 17 identical shapes to find the one
+// Equal cards force the reader to parse identical shapes to find the one
 // they care about. A table lets them scan one column at a time: channel, then
 // name, then note. It also happens to be the native form of this subject's
 // world — a benchmark run prints rows, not tiles.
@@ -246,9 +246,11 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
               </div>
 
               <div className="pdx__actions">
-                <a href={view.href} target="_blank" rel="noreferrer" className="stamp stamp--solid">
-                  <span>Source</span><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={12} />
-                </a>
+                {view.href && (
+                  <a href={view.href} target="_blank" rel="noreferrer" className="stamp stamp--solid">
+                    <span>Source</span><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={12} />
+                  </a>
+                )}
                 {view.caseStudy && (
                   <a href={view.caseStudy} target="_blank" rel="noreferrer" className="stamp">
                     <span>Case study</span><span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={12} />
@@ -284,7 +286,6 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
 /* ── Swipe actions (touch) ───────────────────────────────────────────────── */
 
 const ACTION_W = 88;
-const ACTIONS_W = 2 * ACTION_W;
 const ROW_CLOSE_MS = 700;
 const SWIPE_CLICK_MS = 400;
 
@@ -309,13 +310,14 @@ function SwipeItem({ project, children }) {
     const row = li?.querySelector(".row--item");
     if (!row) return undefined;
     const acts = Array.from(actsRef.current.children);
+    const actionsW = acts.length * ACTION_W; // no Source action without a public repo
     let base = 0;
     let hideTimer = 0;
     let swipedAt = -Infinity;
 
     // The actions grow in as the row uncovers them
     const reveal = (x) => {
-      const p = Math.min(1, Math.max(0, -x / ACTIONS_W));
+      const p = Math.min(1, Math.max(0, -x / actionsW));
       acts.forEach((a) => {
         a.style.opacity = String(p);
         a.style.transform = `scale(${0.85 + 0.15 * p})`;
@@ -340,15 +342,15 @@ function SwipeItem({ project, children }) {
         if (closeOpenRow && closeOpenRow !== close) closeOpenRow();
         li.setAttribute("data-swipe", "");
       },
-      onMove: (dx) => to(elastic(base + dx, -ACTIONS_W, 0, ACTIONS_W), false),
+      onMove: (dx) => to(elastic(base + dx, -actionsW, 0, actionsW), false),
       onEnd: ({ dx, vx, cancelled }) => {
         swipedAt = performance.now();
         // From closed, opening is a swipe left; from open, a swipe right closes
         const opening = !cancelled && (base === 0
-          ? shouldCommit(-dx, -vx, ACTIONS_W / 2)
-          : !shouldCommit(dx, vx, ACTIONS_W / 2));
+          ? shouldCommit(-dx, -vx, actionsW / 2)
+          : !shouldCommit(dx, vx, actionsW / 2));
         if (!opening) return close();
-        base = -ACTIONS_W;
+        base = -actionsW;
         to(base, true);
         setOpen(true);
         closeOpenRow = close;
@@ -398,10 +400,12 @@ function SwipeItem({ project, children }) {
   return (
     <li ref={liRef} className="work__item">
       <div className="swipe-acts" ref={actsRef} inert={open ? undefined : ""} style={{ "--action-w": `${ACTION_W}px` }}>
-        <a href={project.href} target="_blank" rel="noreferrer" className="swipe-act swipe-act--src">
-          <ArrowUpRight size={14} />
-          <span>Source</span><span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {project.href && (
+          <a href={project.href} target="_blank" rel="noreferrer" className="swipe-act swipe-act--src">
+            <ArrowUpRight size={14} />
+            <span>Source</span><span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
         <button type="button" className="swipe-act swipe-act--link" onClick={copyLink}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M10 14L14 10 M9 7L12 4H20V12L17 15 M15 17L12 20H4V12L7 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
@@ -457,8 +461,8 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
           index="02"
           label="Selected work"
           n={`n=${projects.length}`}
-          title="Eighteen runs, seventeen shipped."
-          kicker="Pick a channel to narrow the list, or open a row for the full write-up and source."
+          title="Twenty runs, each with its readout."
+          kicker="Pick a channel to narrow the list, or open a row for the detail, and the source where it is public."
         />
 
         {/* Channel filter */}

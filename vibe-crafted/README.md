@@ -2,7 +2,7 @@
 
 **Live:** [www.shreyash.codes](https://www.shreyash.codes/) · **Stack:** React 18 + Vite 8 + plain CSS · **Deploy:** Vercel
 
-The personal portfolio of Shreyash Meshram, a data scientist and Python engineer (MSc Business Analytics, University of Nottingham). It is a single-page React app with 18 standalone case-study pages. Nearly all content comes from one data file.
+The personal portfolio of Shreyash Meshram, a data analyst and Python engineer (MSc Business Analytics, University of Nottingham). It is a single-page React app with 18 standalone case-study pages. Nearly all content comes from one data file.
 
 The design concept is **Instrument**. Every project in the portfolio turns messy input into a measurement (a photo becomes a FEN string, a headline becomes a sentiment, 3,000 customers become five segments), so the site is styled as a calibrated readout. The ground is graph paper, the palette runs cold to hot like a heat map, the display type is monospaced, and a chart recorder in the left gutter plots how fast you scroll.
 
@@ -138,6 +138,7 @@ Almost every content change goes in **[`src/data/portfolio.jsx`](src/data/portfo
 | `skills[]` | `{ label, items[] }` toolkit groups |
 | `experience[]` | Work log |
 | `education[]` | Study log |
+| `publications[]`, `certificates[]`, `languages[]` | Lists under the study log |
 | `projects[]` | Results table, drawer, command palette |
 
 ### Adding a project
@@ -146,7 +147,7 @@ Append an object to `PORTFOLIO.projects`:
 
 ```jsx
 {
-  n: "18",                          // row number; also used as the React key and palette id
+  n: "20",                          // row number; also used as the React key and palette id
   title: "Project Name",
   domain: "ML",                     // channel: Vision | ML | Data | LLM | App | Systems
   status: "MSc 2026",               // optional tag shown next to the title
@@ -156,7 +157,7 @@ Append an object to `PORTFOLIO.projects`:
     "Another highlight",
   ],
   stack: ["Python", "FastAPI", "React"],
-  href: "https://github.com/shreyuu/project-name",
+  href: "https://github.com/shreyuu/project-name",   // optional; leave out when there is no public repo
   caseStudy: "case-studies/project-name.html",   // optional; adds a case-study link to the drawer
 }
 ```
@@ -166,7 +167,7 @@ Things to know:
 - **`domain` sets the colour.** It maps to a `--ch-*` token through `CHANNEL_TONE` in `src/sections/projects.jsx`. If you use a domain that isn't listed there, the row falls back to `--ink-mute`. To add a new channel, add a token in *both* `globals.css` and `case-study.css`, then add it to `CHANNEL_TONE`.
 - **The filter buttons build themselves** from the domains they find, in the order they first appear.
 - **The Note column** shows `highlights[0]`. If there are no highlights, it shows the first sentence of `blurb`, trimmed to about 90 characters.
-- **Counts are live.** The "N results" button in the hero and the `n=` badge on the section header both read `projects.length`. The section *title* ("Eighteen runs, seventeen shipped.") is plain text in `projects.jsx`, so update it by hand.
+- **Counts are live.** The "N results" button in the hero and the `n=` badge on the section header both read `projects.length`. The section *title* ("Twenty runs, each with its readout.") is plain text in `projects.jsx`, so update it by hand.
 
 ### Adding experience / education
 
@@ -209,7 +210,7 @@ Things to know:
 
 ## Case studies
 
-`public/case-studies/` has 18 standalone HTML pages: one for each of the 17 shipped projects, plus `feature-drift-mcr.html` for the MSc dissertation (row `00`).
+`public/case-studies/` has 18 standalone HTML pages: one for each of projects 01–17, plus `feature-drift-mcr.html` for the MSc dissertation (row `00`).
 
 **They're self-contained on purpose.** Vite copies everything in `/public` to the build root unchanged, so these pages can't import anything from `/src`. An earlier version linked `../src/styles/globals.css`, which doesn't exist in `dist/`, and every case study shipped unstyled. For that reason:
 
@@ -346,7 +347,7 @@ Because `vite.config.js` sets `base: "./"`, `dist/` is fully relative and also w
 
 ## Contact
 
-**Shreyash Meshram** is a data scientist and Python engineer in Nottingham, UK, looking for graduate and junior data-science, ML and Python engineering roles.
+**Shreyash Meshram** is a data analyst and Python engineer in Nottingham, UK, looking for graduate and junior data-science, ML and Python engineering roles.
 
 - Email: [shreyashmeshram0031@gmail.com](mailto:shreyashmeshram0031@gmail.com)
 - GitHub: [github.com/shreyuu](https://github.com/shreyuu)

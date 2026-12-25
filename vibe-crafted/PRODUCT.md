@@ -12,7 +12,7 @@ Hiring managers and recruiters filling graduate and junior data-science, ML and 
 
 ## Product Purpose
 
-The personal portfolio of Shreyash Meshram, data scientist and Python engineer (MSc Business Analytics with Merit, University of Nottingham, 2026). It exists to get him interviews: show what he has built, prove it with sourced numbers and readable case studies, and make every route to contact effortless.
+The personal portfolio of Shreyash Meshram, data analyst and Python engineer (MSc Business Analytics with Merit, University of Nottingham, 2026). It exists to get him interviews: show what he has built, prove it with sourced numbers and readable case studies, and make every route to contact effortless.
 
 Success is any of these visitor actions, all valued:
 - writing to him by email
@@ -22,7 +22,7 @@ Success is any of these visitor actions, all valued:
 
 ## Positioning
 
-Data scientist and Python engineer: he builds machine-learning systems and measures whether they work. The dissertation (a drift warning seven windows before accuracy fell, checked against negative controls) and the Black Spot rebuild (about 1,554 tests) lead. Every project turns messy input into a measurement (a stream into a drift alarm, a headline into sentiment, 3,000 customers into five segments). The site presents itself the same way, as a calibrated readout of the work rather than a gallery of cards. Prototypes are labelled as prototypes.
+Data analyst and Python engineer: he builds machine-learning systems and measures whether they work. The dissertation (a drift warning seven windows before accuracy fell, checked against negative controls) and the Black Spot rebuild (about 1,554 tests) lead. Every project turns messy input into a measurement (a stream into a drift alarm, a headline into sentiment, 3,000 customers into five segments). The site presents itself the same way, as a calibrated readout of the work rather than a gallery of cards. Prototypes are labelled as prototypes.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Data scientist and Python engineer: he builds machine-learning systems and measu
 
 ## Capabilities and Constraints
 
-- Single-page Vite + React app. No client routing. Sections: Hero, Profile, Work (18 projects with channel filter and detail drawer), Trajectory, Contact. Also a ⌘K command palette and a light/dark theme that persists in `localStorage`.
+- Single-page Vite + React app. No client routing. Sections: Hero, Profile, Work (20 projects with channel filter and detail drawer), Trajectory, Contact. Also a ⌘K command palette and a light/dark theme that persists in `localStorage`.
 - 18 static case studies in `public/case-studies/*.html`. They are self-contained, with tokens mirrored by hand in `case-study.css` and no build step.
 - Deployed on Vercel (project `shreyash`) at `https://www.shreyash.codes/`; the apex `shreyash.codes` 308-redirects to `www` (confirmed 2026-10-30). `shreyash-meshram.vercel.app` is a different project (the parent `Portfolio` app), not this site. The CSP in `vercel.json` pins a SHA-256 of the inline pre-paint theme script, so any change to that script must update the hash.
 - Status as of 2026-12-19: MSc Business Analytics completed with Merit (conferred 10 Dec 2026); open to graduate and junior roles; based in Nottingham, UK; open to roles anywhere in the UK, hybrid or remote. No right-to-work line until he confirms the wording.
@@ -45,9 +45,9 @@ Data scientist and Python engineer: he builds machine-learning systems and measu
 
 ## Evidence on Hand
 
-- 18 projects (00–17) with blurbs, highlights, stacks and repository links: `src/data/portfolio.jsx`
+- 20 projects (00–19) with blurbs, highlights, stacks and, where public, repository links: `src/data/portfolio.jsx`
 - 18 case studies: `public/case-studies/*.html`
-- CV: `public/resources/Shreyash-Meshram-CV.pdf`
+- CV: `public/resources/Shreyash-Meshram-CV.pdf` (the master CV without the phone number; never publish the number)
 - Sourced metrics:
   - 7-window drift warning lead: refitted SHAP alarmed at window 1, accuracy degraded at window 8 (dissertation, 200,000-instance rotating-hyperplane stream)
   - ROC-AUC 0.872 on an out-of-time test split (MSc churn model, BUSI4373)
