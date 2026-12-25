@@ -2,11 +2,21 @@
 
 import React from "react";
 
-const { useEffect, useRef, useState } = React;
+const { useEffect, useLayoutEffect, useRef, useState } = React;
+
+function isOnScreen(el) {
+  const box = el.getBoundingClientRect();
+  return box.top < window.innerHeight && box.bottom > 0;
+}
 
 export function useInView(threshold = 0.15) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
+  // Until App adds the "js" class, everything is visible: a prerendered page has
+  // already painted this. Mark what is on screen as arrived, so it stays put.
+  useLayoutEffect(() => {
+    if (!document.documentElement.classList.contains("js") && isOnScreen(ref.current)) setInView(true);
+  }, []);
   useEffect(() => {
     if (!ref.current) return;
     const io = new IntersectionObserver(

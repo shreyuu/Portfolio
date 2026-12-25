@@ -26,9 +26,8 @@
   font-family: "Instrument Sans";
   font-style: normal;
   font-weight: 400 700;
-  font-stretch: 75% 100%;
   font-display: swap;
-  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  src: url("/fonts/instrument-sans-wght-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -36,9 +35,8 @@
   font-family: "Instrument Sans";
   font-style: italic;
   font-weight: 400 700;
-  font-stretch: 75% 100%;
   font-display: swap;
-  src: url("/fonts/instrument-sans-italic-latin.woff2") format("woff2");
+  src: url("/fonts/instrument-sans-italic-wght-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -649,9 +647,13 @@ body::before {
   white-space: nowrap;
 }
 
-/* Playhead readout — the percentage you are through the page */
+/* Playhead readout — the percentage you are through the page. The track spans
+   the axis and moves by a share of its own height (nav.jsx). */
+.spine__track { position: absolute; left: 0; width: 100%; }
+
 .spine__head {
   position: absolute;
+  top: 0;
   left: 0;
   width: 100%;
   transform: translateY(-50%);
@@ -827,10 +829,17 @@ html.js .mask.in > span { transform: none; }
   z-index: var(--z-cmdk);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-2) ease;
+  /* Closed, a full-screen blur at opacity 0 still costs a layer */
+  visibility: hidden;
+  transition: opacity var(--dur-2) ease, visibility 0s linear var(--dur-2);
 }
 
-.cmdk-backdrop.open { opacity: 1; pointer-events: auto; }
+.cmdk-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
 
 /* Placed in small-viewport units, so the shell never moves when a mobile
    browser's toolbars slide in or out */

@@ -1,0 +1,247 @@
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: var(--z-nav);
+  padding: 12px 0;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--dur-3) ease, border-color var(--dur-3) ease;
+}
+
+/* Solid once scrolled, not frosted. A translucent bar let the page
+   under it pull the muted labels below 4.5:1, and a blur repaints on
+   every scrolled frame. Never put backdrop-filter (or filter,
+   transform) on .nav itself: it becomes the containing block for
+   the fixed menu inside it, and the full-screen menu shrinks to the
+   bar's 62px. */
+.nav.is-scrolled {
+  background-color: var(--bg);
+  border-bottom-color: var(--rule-hair);
+}
+
+.nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+}
+
+.nav__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.nav-plate {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.nav-plate__name {
+  font-size: 11.5px;
+  font-variation-settings: "wdth" 85, "wght" 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.nav-plate__sub {
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  text-decoration: none;
+  transition: color var(--dur-2) ease;
+}
+
+.nav__ctls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+/* Every control in the bar shares one height and one hairline */
+.nav-ctl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--control-h-sm);
+  padding: 0 11px;
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+  transition: border-color var(--dur-2) ease, color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
+}
+
+.nav-kbd {
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  font-variation-settings: "wdth" 80, "wght" 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  padding: 1px 5px;
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+}
+
+/* Room for the longer word, so the controls to its left don't jump
+   one character on every theme change */
+.nav-toggle__txt { display: inline-block; min-width: calc(5ch + 5 * 0.16em); text-align: left; }
+
+/* The prerendered toggle says Light and can't act yet; on a dark page it keeps
+   its place but stays out of sight until the app runs */
+html[data-theme="dark"]:not(.js) .nav-toggle { visibility: hidden; }
+
+.nav-toggle__meter {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+/* The lit bar rises to full height on the spring as the theme
+   flips; the other drops back. Grown from the baseline, like a
+   level meter. */
+.nav-toggle__meter > span {
+  width: 3px;
+  background: var(--rule-soft);
+  transform: scaleY(0.62);
+  transform-origin: bottom;
+  transition: background var(--dur-3) ease, transform var(--dur-spring) var(--spring);
+}
+
+.nav-toggle__meter > span.on { transform: none; }
+
+.nav-toggle__meter > span:first-child { height: 9px; }
+.nav-toggle__meter > span:last-child { height: 13px; }
+.nav-toggle__meter > span.on { background: var(--accent); }
+
+.nav-burger {
+  display: none;
+  width: var(--control-h-sm);
+  padding: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-burger > span {
+  display: block;
+  width: 15px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform .25s var(--ease);
+}
+
+.nav-burger.is-open > span:first-child { transform: translateY(2.75px) rotate(45deg); }
+.nav-burger.is-open > span:last-child { transform: translateY(-2.75px) rotate(-45deg); }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { color: var(--accent); }
+  .nav-ctl:hover { border-color: var(--ink); }
+}
+
+.nav-ctl:active { border-color: var(--ink); }
+
+/* Mobile menu: a full-viewport sheet under the bar. Auto margins on
+   the inner block centre it when there is room and fall back to
+   top-aligned scrolling when there is not (a phone on its side), so
+   no link is ever pushed above the top edge out of reach. */
+.nav-mobile {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding:
+    calc(var(--nav-h) + var(--s-4) + env(safe-area-inset-top))
+    clamp(20px, 6vw, 48px)
+    calc(var(--s-8) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.nav-mobile.open { opacity: 1; pointer-events: auto; }
+
+.nav-mobile__inner { margin-block: auto; }
+
+.nav-mobile__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.nav-mobile__link {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-hair);
+  /* Capped by height too: a phone on its side has width to spare and
+     no height, and the last link fell below the fold */
+  font-size: clamp(26px, min(8vw, 8vh), 46px);
+  font-size: clamp(26px, min(8vw, 8svh), 46px);
+  font-variation-settings: "wdth" 80, "wght" 600;
+  line-height: 1.05;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    transform 380ms var(--ease) calc(70ms + var(--i) * 55ms),
+    opacity 320ms ease calc(70ms + var(--i) * 55ms);
+}
+
+.nav-mobile.open .nav-mobile__link { opacity: 1; transform: none; }
+
+.nav-mobile__idx { color: var(--accent); font-size: var(--t-micro); }
+
+.nav-mobile__cv {
+  margin-top: 34px;
+  opacity: 0;
+  transition: opacity 340ms ease 330ms;
+}
+
+.nav-mobile.open .nav-mobile__cv { opacity: 1; }
+
+@media (max-height: 500px) {
+  .nav-mobile__link { padding: 6px 0; }
+  .nav-mobile__cv { margin-top: var(--s-4); }
+}
+
+/* Below this the plate would collide with the controls */
+@media (max-width: 620px) {
+  .nav-plate__sub { display: none; }
+  .nav-toggle__txt { display: none; }
+}
+
+@media (max-width: 344px) {
+  .nav-plate__name { display: none; }
+}
+
+@media (max-width: 940px) {
+  .nav-links { display: none; }
+  .cmdk-trigger { display: none; }
+  .nav-burger { display: inline-flex; }
+}
+
+@media (min-width: 941px) {
+  .nav-mobile { display: none; }
+}

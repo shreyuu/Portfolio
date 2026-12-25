@@ -13,10 +13,12 @@ import {
 import { lockScroll } from "../lib/scroll-lock.js";
 import { copyText } from "../lib/clipboard.js";
 import { announce } from "../lib/announce.js";
+import { useHydrated } from "../lib/hydrated.js";
 import { burstFrom } from "../lib/particles.js";
 import { ALL_WORK, projectsUsing, projectHash } from "../lib/work.js";
 import { trackSwipe, slideTo, SETTLE_MS } from "../lib/swipe.js";
 import { EFFECTS, elastic, shouldCommit } from "../lib/motion.js";
+import "./projects.css";
 
 const CHANNEL_TONE = {
   Vision:  "var(--ch-vision)",
@@ -181,8 +183,7 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="pdx-backdrop"
-        style={{ opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none" }}
+        className={`pdx-backdrop${open ? " open" : ""}`}
       />
 
       <div
@@ -276,208 +277,6 @@ export function ProjectDetail({ project, onClose, sequence = PORTFOLIO.projects,
           </>
         )}
       </div>
-
-      <style>{`
-        .pdx-backdrop {
-          position: fixed; inset: 0;
-          background: color-mix(in oklab, var(--bg-sunk) 68%, transparent);
-          backdrop-filter: blur(5px);
-          -webkit-backdrop-filter: blur(5px);
-          transition: opacity 260ms ease;
-          z-index: var(--z-drawer);
-          cursor: pointer;
-        }
-
-        /* 100%, not 100vw: on a desktop with classic scrollbars 100vw is
-           wider than the viewport and the panel's right edge is cut off */
-        .pdx {
-          position: fixed;
-          top: 0; right: 0; bottom: 0;
-          width: min(660px, 100%);
-          background: var(--bg);
-          border-left: 1px solid var(--ink);
-          box-shadow: var(--elev-edge);
-          transition: transform 340ms var(--ease), box-shadow 340ms ease;
-          z-index: calc(var(--z-drawer) + 1);
-          overflow-y: auto;
-          overscroll-behavior: contain;
-          /* Vertical scroll and zoom stay the browser's; a horizontal swipe
-             is ours (dismiss) */
-          touch-action: pan-y pinch-zoom;
-        }
-
-        /* Parked off-screen it would still cast its shadow into the page */
-        .pdx[aria-hidden="true"] { box-shadow: none; }
-
-        /* Solid, not frosted: the bar sticks while the drawer scrolls, and a
-           blur under it would repaint on every scrolled frame */
-        .pdx__bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          padding: 18px 30px;
-          position: sticky;
-          top: 0;
-          background: var(--bg);
-          border-bottom: 1px solid var(--rule-soft);
-          z-index: 1;
-        }
-
-        .pdx__dot {
-          display: inline-block;
-          width: 7px; height: 7px;
-          margin-right: 8px;
-          vertical-align: 0;
-        }
-
-        .pdx__status {
-          margin-left: 10px;
-          padding: 2px 6px;
-          border: 1px solid var(--accent);
-          color: var(--accent);
-          font-size: var(--t-micro);
-          letter-spacing: 0.14em;
-        }
-
-        .pdx__close {
-          display: inline-flex;
-          align-items: center;
-          gap: var(--s-2);
-          min-height: 32px;
-          color: var(--ink);
-          transition: color var(--dur-2) ease;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-          .pdx__close:hover { color: var(--accent); }
-        }
-
-        .pdx__body { padding: 34px 30px calc(64px + env(safe-area-inset-bottom)); }
-
-        /* Long titles wrap onto several lines here, so the nameplate's 0.92
-           leading would let descenders touch the line below */
-        .pdx__title {
-          margin: 0 0 18px;
-          font-size: clamp(28px, 4vw, 44px);
-          font-variation-settings: "wdth" 82, "wght" 700;
-          line-height: 1.04;
-          overflow-wrap: anywhere;
-        }
-
-        .pdx__blurb {
-          margin: 0 0 30px;
-          font-size: 17px;
-          line-height: 1.65;
-          color: var(--ink-soft);
-          max-width: 58ch;
-        }
-
-        .pdx__lbl {
-          padding-bottom: 9px;
-          border-bottom: 1px solid var(--rule-soft);
-          margin-bottom: 16px;
-        }
-
-        .pdx__list {
-          list-style: none;
-          margin: 0 0 32px;
-          padding: 0;
-          display: grid;
-          gap: 11px;
-        }
-
-        .pdx__list li {
-          display: flex;
-          gap: 12px;
-          align-items: baseline;
-          font-size: var(--t-body-s);
-          line-height: 1.55;
-          color: var(--ink);
-        }
-
-        .pdx__bullet {
-          width: 6px; height: 6px;
-          flex: none;
-          transform: translateY(-1px);
-        }
-
-        /* Hanging bullets: with gutter to spare, the markers sit outside the
-           text column so each item's first letter lines up with the blurb */
-        @media (min-width: 720px) {
-          .pdx__list li { margin-left: -18px; }
-        }
-
-        .pdx__tags {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 5px;
-          margin-bottom: 36px;
-        }
-
-        .pdx__lbl-hint { color: var(--ink-mute); letter-spacing: 0.08em; text-transform: none; }
-
-        .pdx__actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-        /* Pager — the next run is one press away, and names itself */
-        .pdx__pager {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-          margin-top: 48px;
-          border-top: 1px solid var(--rule);
-        }
-
-        .pdx__pos {
-          grid-column: 1 / -1;
-          padding: 11px 0;
-          border-bottom: 1px solid var(--rule-hair);
-        }
-
-        .pdx__step {
-          display: grid;
-          gap: 7px;
-          align-content: start;
-          padding: 16px 16px 4px 0;
-          text-align: left;
-        }
-
-        .pdx__step--next {
-          justify-items: end;
-          text-align: right;
-          padding: 16px 0 4px 16px;
-          border-left: 1px solid var(--rule-hair);
-        }
-
-        .pdx__step .lbl {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          transition: color .2s ease;
-        }
-
-        .pdx__step-t {
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 600;
-          font-size: 14px;
-          line-height: 1.35;
-          letter-spacing: -0.02em;
-          color: var(--ink);
-          transition: color .2s ease;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-          .pdx__step:hover .lbl,
-          .pdx__step:hover .pdx__step-t { color: var(--accent); }
-        }
-
-        /* No keyboard in hand, no key hint */
-        @media (hover: none) { .pdx__keys { display: none; } }
-
-        @media (max-width: 560px) {
-          .pdx__bar { padding: 16px 20px; }
-          .pdx__body { padding: 26px 20px 52px; }
-        }
-      `}</style>
     </>
   );
 }
@@ -598,7 +397,7 @@ function SwipeItem({ project, children }) {
 
   return (
     <li ref={liRef} className="work__item">
-      <div className="swipe-acts" ref={actsRef} inert={open ? undefined : ""}>
+      <div className="swipe-acts" ref={actsRef} inert={open ? undefined : ""} style={{ "--action-w": `${ACTION_W}px` }}>
         <a href={project.href} target="_blank" rel="noreferrer" className="swipe-act swipe-act--src">
           <ArrowUpRight size={14} />
           <span>Source</span><span className="sr-only"> (opens in a new tab)</span>
@@ -645,9 +444,10 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
   const listKey = `${filter.type}:${filter.value}`;
 
   // Swipe actions only where there is a finger and no hover
+  const hydrated = useHydrated();
   const swipeable = React.useMemo(
-    () => EFFECTS.swipe && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true,
-    []
+    () => hydrated && EFFECTS.swipe && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true,
+    [hydrated]
   );
 
   return (
@@ -746,278 +546,6 @@ export function Projects({ onOpenProject, rows = PORTFOLIO.projects, filter = AL
 
         {rows.length === 0 && <p className="work__empty">No runs on that channel.</p>}
       </div>
-
-      <style>{`
-        .work { padding: var(--section-pad) 0 var(--section-end); }
-
-        .work__filters {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-          margin-bottom: 26px;
-        }
-
-        .chan-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          min-height: 34px;
-          padding: 0 11px;
-          border: 1px solid var(--rule-soft);
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 500;
-          font-size: var(--t-label);
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: var(--ink-mute);
-          transition: color .2s ease, border-color .2s ease, background .2s ease, transform var(--dur-1) var(--ease-out);
-        }
-
-        .chan-btn__dot {
-          width: 6px; height: 6px;
-          background: var(--tone, var(--ink-mute));
-          flex: none;
-        }
-
-        .chan-btn__n {
-          font-size: var(--t-micro);
-          padding-left: 3px;
-          border-left: 1px solid currentColor;
-          margin-left: 2px;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-          .chan-btn:hover { color: var(--ink); border-color: var(--ink); }
-        }
-
-        /* Selected: filled solid, a change of shape as well as colour */
-        .chan-btn.on {
-          color: var(--bg);
-          background: var(--ink);
-          border-color: var(--ink);
-        }
-
-        .chan-btn:active { border-color: var(--ink); }
-
-        /* Rows */
-        .work__rows {
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          animation: rows-in 240ms var(--ease) both;
-        }
-
-        @keyframes rows-in {
-          from { opacity: 0; transform: translateY(4px); }
-        }
-
-        /* Each row is its own grid, so the stack column is a fixed width that
-           fits the widest three 11px tags plus the +n count (316px). */
-        .row {
-          display: grid;
-          grid-template-columns: 40px minmax(120px, 0.9fr) 104px minmax(0, 1.35fr) 320px 26px;
-          gap: 18px;
-          align-items: center;
-          width: 100%;
-          text-align: left;
-          padding: 15px 10px 15px 4px;
-        }
-
-        .row--head {
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 500;
-          font-size: var(--t-micro);
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: var(--ink-mute);
-          padding-bottom: 9px;
-          padding-top: 0;
-          border-bottom: 1px solid var(--rule);
-        }
-
-        .row--item {
-          position: relative;
-          border-bottom: 1px solid var(--rule-hair);
-          color: var(--ink);
-          transition: background .22s ease;
-        }
-
-        /* The scanline: a channel-coloured bar sweeps in from the left edge,
-           the way a selected trace lights up on a scope. */
-        .row--item::before {
-          content: "";
-          position: absolute;
-          left: 0; top: 0; bottom: 0;
-          width: 2px;
-          background: var(--tone);
-          transform: scaleY(0);
-          transform-origin: center;
-          transition: transform .28s var(--ease);
-        }
-
-        .row--item:focus-visible { background: var(--bg-raised); }
-        .row--item:focus-visible::before { transform: scaleY(1); }
-
-        /* Hover only with a real pointer; on touch it would stay lit after a tap */
-        @media (hover: hover) and (pointer: fine) {
-          .row--item:hover { background: var(--bg-raised); }
-          .row--item:hover::before { transform: scaleY(1); }
-          .row--item:hover .row__go { color: var(--tone); transform: translate(2px, -2px); }
-          .row--item:hover .row__title { color: var(--tone); }
-          .row--item:hover .row__status { color: var(--accent); }
-        }
-
-        .row__n {
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 82, "wght" 500;
-          font-size: var(--t-label);
-          color: var(--ink-mute);
-        }
-
-        .row__status {
-          display: inline-block;
-          margin-left: 10px;
-          padding: 2px 6px;
-          border: 1px solid var(--accent);
-          color: var(--accent);
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 82, "wght" 500;
-          font-size: var(--t-micro);
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          vertical-align: 2px;
-          white-space: nowrap;
-        }
-
-        .row__title {
-          min-width: 0;
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 600;
-          font-size: 15px;
-          line-height: 1.4;
-          letter-spacing: -0.02em;
-          overflow-wrap: anywhere;
-          transition: color .2s ease;
-        }
-
-        .row__chan {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 500;
-          font-size: var(--t-micro);
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: var(--ink-soft);
-        }
-
-        .row__dot { width: 6px; height: 6px; background: var(--tone); flex: none; }
-
-        .row__note {
-          font-size: var(--t-small);
-          line-height: 1.45;
-          color: var(--ink-soft);
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-        }
-
-        .row__stack {
-          display: flex;
-          gap: 4px;
-          flex-wrap: nowrap;
-          align-items: center;
-          justify-content: flex-end;
-          overflow: hidden;
-        }
-        .row__more { font-size: var(--t-micro); color: var(--ink-mute); }
-
-        .row__go {
-          color: var(--ink-mute);
-          display: inline-flex;
-          justify-content: flex-end;
-          transition: color .2s ease, transform .25s var(--ease);
-        }
-
-        /* Swipe actions sit under the row's right end; the row covers them
-           (opaque while swiping) until it slides left. Clipped while
-           swiping, so a row pulled past its edge never widens the page. */
-        .work__item { position: relative; }
-        .work__item[data-swipe] { overflow: clip; }
-        .work__item[data-swipe] .row--item { background: var(--bg); }
-        .row--swipe { touch-action: pan-y pinch-zoom; }
-
-        .swipe-acts {
-          position: absolute;
-          top: 0;
-          right: 0;
-          bottom: 1px;
-          display: flex;
-          visibility: hidden;
-        }
-
-        .work__item[data-swipe] .swipe-acts { visibility: visible; }
-
-        .swipe-act {
-          width: ${ACTION_W}px;
-          display: grid;
-          place-content: center;
-          justify-items: center;
-          gap: 6px;
-          opacity: 0;
-          font-family: var(--mono);
-          font-variation-settings: "wdth" 85, "wght" 500;
-          font-size: var(--t-micro);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          text-align: center;
-          text-decoration: none;
-        }
-
-        .swipe-act--src { background: var(--ink); color: var(--bg); }
-        .swipe-act--link { background: var(--accent); color: var(--accent-ink); }
-
-        .work__empty {
-          padding: 40px 4px;
-          color: var(--ink-mute);
-          font-family: var(--mono);
-          font-size: var(--t-caption);
-        }
-
-        /* Below the table breakpoint the row folds onto two lines. Placement is
-           explicit — implicit auto-flow with hidden children reflows wrongly. */
-        @media (max-width: 1080px) {
-          .row {
-            grid-template-columns: 34px minmax(0, 1fr) 100px 24px;
-            gap: 6px 14px;
-            align-items: start;
-          }
-          .row__note-h, .row__stack-h, .row__stack { display: none; }
-
-          .row--item .row__n     { grid-column: 1; grid-row: 1; padding-top: 3px; }
-          .row--item .row__title { grid-column: 2; grid-row: 1; }
-          .row--item .row__chan  { grid-column: 3; grid-row: 1; padding-top: 4px; }
-          .row--item .row__go    { grid-column: 4; grid-row: 1; padding-top: 2px; }
-          .row--item .row__note  { grid-column: 2 / 4; grid-row: 2; }
-        }
-
-        @media (max-width: 560px) {
-          .row {
-            grid-template-columns: 28px minmax(0, 1fr) 22px;
-            gap: 5px 11px;
-          }
-          .row--head { display: none; }
-
-          .row--item .row__n     { grid-column: 1; grid-row: 1; }
-          .row--item .row__title { grid-column: 2; grid-row: 1; }
-          .row--item .row__go    { grid-column: 3; grid-row: 1; }
-          .row--item .row__chan  { grid-column: 2; grid-row: 2; padding-top: 0; }
-          .row--item .row__note  { grid-column: 2; grid-row: 3; }
-        }
-
-      `}</style>
     </section>
   );
 }

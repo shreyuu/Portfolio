@@ -1,0 +1,151 @@
+.out {
+  padding: var(--section-pad) 0 40px;
+  border-top: 1px solid var(--rule);
+  background: var(--bg-raised);
+}
+
+.out__head {
+  margin: 0;
+  font-size: clamp(40px, 8.5vw, 126px);
+  font-variation-settings: "wdth" 85, "wght" 700;
+}
+
+.out__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 52px;
+  margin-top: 52px;
+  align-items: start;
+}
+
+.out__lede {
+  margin: 0 0 30px;
+  font-size: clamp(15.5px, 1.35vw, 17.5px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 48ch;
+}
+
+.out__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Both actions share the stamp's 48px height; the address may wrap
+   at its <wbr> on a phone, never overflow */
+.out__mail {
+  max-width: 100%;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.out__mail-addr { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+
+/* Exactly six monospace characters wide (plus tracking, rule and
+   padding), the longest of Copy, Copied and Failed, so the button
+   keeps its width when the hint flips */
+.out__mail-hint {
+  flex: none;
+  min-width: calc(6ch + 6 * 0.16em + 13px);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  padding-left: 12px;
+  border-left: 1px solid currentColor;
+}
+
+.out__mail-hint[data-state="copied"],
+.out__mail-hint[data-state="failed"] { opacity: 1; }
+
+.out__fallback {
+  margin: var(--s-3) 0 0;
+  max-width: 48ch;
+  font-size: var(--t-small);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.out__addr {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  padding: 0.1em 0.3em;
+  background: var(--bg-sunk);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.out__spec {
+  margin: 34px 0 0;
+  border-top: 1px solid var(--rule);
+  max-width: 480px;
+}
+
+.out__spec-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-hair);
+  align-items: baseline;
+}
+
+.out__spec dt { margin: 0; }
+.out__spec dd { margin: 0; font-size: var(--t-small); min-width: 0; overflow-wrap: anywhere; }
+
+/* YAML plate */
+.out__yml {
+  border: 1px solid var(--rule-soft);
+  background: var(--bg);
+}
+
+.out__yml-bar {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--bg-sunk);
+}
+
+/* --ink-mute is 4.17:1 on --bg-sunk; the softer ink clears 4.5:1 */
+.out__yml-bar .lbl { color: var(--ink-soft); }
+
+.out__yml-body {
+  margin: 0;
+  padding: 18px 16px 20px;
+  font-family: var(--mono);
+  font-variation-settings: "wdth" 88, "wght" 400;
+  font-size: var(--t-caption);
+  line-height: 1.8;
+  color: var(--ink-soft);
+  overflow-x: auto;
+}
+
+.yml-k { color: var(--ink); }
+.yml-p { color: var(--accent); }
+.yml-v { color: var(--ink-soft); }
+
+.out__foot {
+  margin-top: 88px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  /* minmax(0, …): a bare 1fr track can't shrink below its longest
+     word, which let the email address push the page sideways */
+  .out__grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+}
+
+@media (max-width: 520px) {
+  .out__mail { width: 100%; justify-content: space-between; padding: 0 var(--s-4); }
+  .out__write { width: 100%; justify-content: space-between; }
+}

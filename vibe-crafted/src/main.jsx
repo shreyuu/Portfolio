@@ -1,15 +1,14 @@
-// Entry point — mounts the app and loads the design system.
+// Entry point — loads the design system and brings the page to life.
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { App } from "./app.jsx";
 
+// Before App: component styles build on the tokens and base rules
 import "./styles/globals.css";
 import "./styles/print.css";
+import { App } from "./app.jsx";
 
-// Reveal-on-scroll only hides content once JS is confirmed to be running.
-// Without this the page renders blank if the bundle fails, the observer never
-// fires, or the tab is backgrounded and transitions never tick.
-document.documentElement.classList.add("js");
-
-const root = ReactDOM.createRoot(document.getElementById("app"));
-root.render(<App />);
+// A build ships the page prerendered (scripts/prerender.mjs), so it paints
+// before this file loads and only needs hydrating; the dev server doesn't.
+const container = document.getElementById("app");
+if (container.firstElementChild) ReactDOM.hydrateRoot(container, <App />);
+else ReactDOM.createRoot(container).render(<App />);

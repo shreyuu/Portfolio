@@ -19,6 +19,7 @@ import { Contact } from "./sections/contact.jsx";
 import { PORTFOLIO } from "./data/portfolio.jsx";
 import { ALL_WORK, filterProjects, projectsUsing, useProjectRoute } from "./lib/work.js";
 import { announce } from "./lib/announce.js";
+import { useHydrated } from "./lib/hydrated.js";
 import { EFFECTS, EASE_OUT, cssMs, prefersReducedMotion, revealRadius } from "./lib/motion.js";
 import { SelectionToolbar } from "./components/selection-toolbar.jsx";
 import { inject } from "@vercel/analytics";
@@ -97,12 +98,14 @@ function Analytics() {
 }
 
 export function App() {
+  const hydrated = useHydrated();
   const [values, setTweak] = useTweaks(TWEAK_DEFAULTS);
 
   // Theme state (persisted, independent of tweaks default).
   // Order: saved choice > what the pre-paint script already applied
   // (which itself respects prefers-color-scheme) > light.
   const [theme, setThemeState] = React.useState(() => {
+    if (typeof document === "undefined") return "light"; // the prerender
     const saved = readSavedTheme();
     if (saved === "light" || saved === "dark") return saved;
     const applied = document.documentElement.getAttribute("data-theme");
@@ -171,6 +174,13 @@ export function App() {
     document.documentElement.style.setProperty("--accent", accent);
   }, [values.accent, values.accentDark, theme]);
 
+  // Reveal-on-scroll only hides content once the app is running (the class
+  // enables it). Without this the page is blank if the bundle fails. Runs after
+  // every Reveal's own layout effect, so what is on screen never blinks out.
+  React.useLayoutEffect(() => {
+    document.documentElement.classList.add("js");
+  }, []);
+
   // Apply font pairing
   React.useEffect(() => {
     applyFontPairing(values.fontPairing);
@@ -209,12 +219,15 @@ export function App() {
     });
   }, [activeProject, closeRoute]);
 
+  // The prerendered page can't know the visitor's theme; its labels say light
+  const shownTheme = hydrated ? theme : "light";
+
   return (
     <>
       <a href="#main" className="skip-link mono">Skip to content</a>
       <ScrollProgress />
       <Spine />
-      <Nav theme={theme} toggleTheme={toggleTheme} openCmdK={() => setCmdkOpen(true)} />
+      <Nav theme={shownTheme} toggleTheme={toggleTheme} openCmdK={() => setCmdkOpen(true)} />
 
       {/* tabIndex -1: the skip link moves focus here, not just the scroll */}
       <main id="main" tabIndex={-1}>
@@ -243,56 +256,59 @@ export function App() {
       <CommandPalette
         open={cmdkOpen}
         setOpen={setCmdkOpen}
-        theme={theme}
+        theme={shownTheme}
         toggleTheme={toggleTheme}
         openProject={openProject}
       />
 
-      <TweaksPanel title="Tweaks">
-        <TweakSection label="Density" />
-        <TweakRadio
-          label="Section spacing"
-          value={values.density}
-          options={[
-            { value: "comfortable", label: "Comfy" },
-            { value: "tight", label: "Tight" },
-          ]}
-          onChange={(v) => setTweak("density", v)}
-        />
+      {/* Read DEV here, so the build drops the panel and its controls */}
+      {import.meta.env.DEV && (
+        <TweaksPanel title="Tweaks">
+          <TweakSection label="Density" />
+          <TweakRadio
+            label="Section spacing"
+            value={values.density}
+            options={[
+              { value: "comfortable", label: "Comfy" },
+              { value: "tight", label: "Tight" },
+            ]}
+            onChange={(v) => setTweak("density", v)}
+          />
 
-        <TweakSection label="Typography" />
-        <TweakRadio
-          label="Font pairing"
-          value={values.fontPairing}
-          options={[
-            { value: "instrument", label: "Instrument" },
-            { value: "all_mono", label: "All-Mono" },
-            { value: "all_sans", label: "All-Sans" },
-          ]}
-          onChange={(v) => setTweak("fontPairing", v)}
-        />
+          <TweakSection label="Typography" />
+          <TweakRadio
+            label="Font pairing"
+            value={values.fontPairing}
+            options={[
+              { value: "instrument", label: "Instrument" },
+              { value: "all_mono", label: "All-Mono" },
+              { value: "all_sans", label: "All-Sans" },
+            ]}
+            onChange={(v) => setTweak("fontPairing", v)}
+          />
 
-        <TweakSection label="Colour" />
-        <TweakColor
-          label="Accent (light)"
-          value={values.accent}
-          onChange={(v) => setTweak("accent", v)}
-        />
-        <TweakColor
-          label="Accent (dark)"
-          value={values.accentDark}
-          onChange={(v) => setTweak("accentDark", v)}
-        />
-        <TweakRadio
-          label="Theme"
-          value={theme}
-          options={[
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-          onChange={setTheme}
-        />
-      </TweaksPanel>
+          <TweakSection label="Colour" />
+          <TweakColor
+            label="Accent (light)"
+            value={values.accent}
+            onChange={(v) => setTweak("accent", v)}
+          />
+          <TweakColor
+            label="Accent (dark)"
+            value={values.accentDark}
+            onChange={(v) => setTweak("accentDark", v)}
+          />
+          <TweakRadio
+            label="Theme"
+            value={theme}
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+            onChange={setTheme}
+          />
+        </TweaksPanel>
+      )}
 
       {/* The one polite live region; src/lib/announce.js writes into it */}
       <p id="sr-status" className="sr-only" role="status" aria-live="polite" aria-atomic="true" />
