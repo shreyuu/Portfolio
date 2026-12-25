@@ -116,19 +116,6 @@ function App() {
                         content="Shreyash Meshram, Data Analyst, Python Engineer, Machine Learning, Concept Drift, Python, FastAPI, Django, Portfolio"
                     />
                     <link rel="canonical" href="https://shreyash-meshram.vercel.app" />
-
-                    {/* Open Graph */}
-                    <meta property="og:type" content="website" />
-                    <meta property="og:url" content="https://shreyash-meshram.vercel.app" />
-                    <meta property="og:title" content="Shreyash Meshram | Data Analyst and Python Engineer" />
-                    <meta property="og:description" content="Machine-learning systems, and the evidence that they work. MSc Business Analytics, University of Nottingham." />
-                    <meta property="og:image" content="https://shreyash-meshram.vercel.app/icons/logo512.png" />
-
-                    {/* Twitter Card */}
-                    <meta name="twitter:card" content="summary_large_image" />
-                    <meta name="twitter:title" content="Shreyash Meshram | Data Analyst and Python Engineer" />
-                    <meta name="twitter:description" content="Machine-learning systems, and the evidence that they work." />
-                    <meta name="twitter:image" content="https://shreyash-meshram.vercel.app/icons/logo512.png" />
                 </Helmet>
 
                 <StructuredData />
